@@ -202,6 +202,8 @@ export interface ChatProps extends Omit<ChatTopLevelProps, 'onSendPress'> {
 const PendingIndicatorView: React.FC = observer(() => (
   <PendingIndicator
     pendingTalentNames={chatSessionStore.agentUiState.pendingTalentNames}
+    toolCallTokenCount={chatSessionStore.toolCallTokenCount}
+    isStopping={chatSessionStore.isStopping}
   />
 ));
 
