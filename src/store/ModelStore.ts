@@ -2848,68 +2848,9 @@ class ModelStore {
     this.activeModelId = modelId;
   }
 
-  /**
-   * Set a remote model as the active model and create an OpenAI completion engine.
-   * Releases any active local context first.
-   */
+  /** Remote execution is disabled in the Persian-only Sarvayel build. */
   setRemoteModel = async (_model: Model): Promise<void> => {
     throw new Error('Remote models are disabled in Sarvayel. Use a downloaded local model.');
-
-    /* Disabled remote-server implementation is intentionally unreachable. */
-    /*
-    if (!model.serverId || !model.remoteModelId) {
-      throw new Error('Model is missing remote configuration');
-    }
-
-    this.pendingModelId = model.id;
-
-    // Release any existing context (local or remote)
-    await this.releaseContext();
-
-    const apiKey = await serverStore.getApiKey(model.serverId);
-    const server = serverStore.servers.find(s => s.id === model.serverId);
-    if (!server) {
-      throw new Error('Server not found');
-    }
-
-    const serverType = toServerType(server.serverType);
-    const hasRouter = profileFor(serverType).hasRouter;
-    const binding = {
-      modelId: model.id,
-      serverId: model.serverId,
-      remoteModelId: model.remoteModelId,
-      url: server.url,
-      serverType,
-    };
-    const endpoint = {
-      url: server.url,
-      remoteModelId: model.remoteModelId,
-      apiKey,
-      timeoutMs: server.requestTimeoutMs,
-      serverType,
-    };
-
-    runInAction(() => {
-      this.engine = hasRouter
-        ? new OpenAICompletionEngine(endpoint, {
-            ensureReady: (signal, options) =>
-              routerStore.ensureReady(binding, signal, options),
-          })
-        : new OpenAICompletionEngine(endpoint);
-      this.activeRemoteBinding = binding;
-      this.setActiveModel(model.id);
-      // Do NOT set lastUsedModelId for remote models -- server may be offline on next launch
-    });
-
-    serverStore
-      .fetchRemoteModelCaps(model.serverId, model.remoteModelId, apiKey)
-      .catch(() => {});
-    if (hasRouter) {
-      routerStore
-        .ensureLoaded(model.serverId, model.remoteModelId)
-        .catch(() => {});
-    }
-    */
   };
 
   /**
