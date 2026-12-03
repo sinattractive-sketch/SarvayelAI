@@ -1,7 +1,5 @@
 import {AppState, AppStateStatus} from 'react-native';
 import {makeAutoObservable, observable, runInAction} from 'mobx';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {makePersistable} from 'mobx-persist-store';
 import * as Keychain from 'react-native-keychain';
 
 import {fetchModelsWithHeaders, testConnection} from '../api/openai';
@@ -104,35 +102,16 @@ class ServerStore {
       serverModels: observable,
     });
 
-    makePersistable(this, {
-      name: 'ServerStore',
-      properties: [
-        'servers',
-        'privacyNoticeAcknowledged',
-        'userSelectedModels',
-        'remoteReasoning',
-        'remoteCaps',
-      ],
-      storage: AsyncStorage,
-    }).then(() => {
-      this.afterHydration();
-    });
-
     this.setupAppStateListener();
   }
 
-  /**
-   * makePersistable does not type-check what it restores, so a stored
-   * serverType can be a legacy empty string or a free string. Normalising it
-   * before the first fetch makes the declared type true for every reader.
-   */
+  /** Remote model servers are disabled in Sarvayel's offline build. */
   async afterHydration(): Promise<void> {
-    for (const server of this.servers) {
-      if (server.serverType !== undefined) {
-        server.serverType = toServerType(server.serverType);
-      }
-    }
-    await this.fetchAllRemoteModels();
+    this.servers = [];
+    this.serverModels.clear();
+    this.remoteReasoning = {};
+    this.remoteCaps = {};
+    this.userSelectedModels = [];
   }
 
   /** Counts every list read at its start, store-wide. */
