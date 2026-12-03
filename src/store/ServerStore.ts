@@ -112,7 +112,9 @@ class ServerStore {
   }
 
   // Actions
-  addServer(config: Omit<ServerConfig, 'id'>): string {
+  addServer(_config: Omit<ServerConfig, 'id'>): string {
+    throw new Error('Remote servers are disabled in Sarvayel.');
+    /* Disabled legacy implementation.
     const id = `server-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     const newServer: ServerConfig = {
       ...config,
@@ -123,9 +125,12 @@ class ServerStore {
     }
     this.servers.push(newServer);
     return id;
+    */
   }
 
-  updateServer(id: string, updates: Partial<ServerConfig>): boolean {
+  updateServer(_id: string, _updates: Partial<ServerConfig>): boolean {
+    return false;
+    /* Disabled legacy implementation.
     const server = this.servers.find(s => s.id === id);
     if (!server) {
       return false;
@@ -156,6 +161,7 @@ class ServerStore {
       this.dropList(id);
     }
     return invalidatesDiscovery;
+    */
   }
 
   removeServer(id: string): void {
@@ -293,8 +299,10 @@ class ServerStore {
    * writes nothing: a late older answer must not settle against newer state.
    */
   async fetchModelsForServer(
-    serverId: string,
+    _serverId: string,
   ): Promise<{ok: boolean; error?: string}> {
+    return {ok: false, error: 'Remote servers are disabled in Sarvayel.'};
+    /* Disabled legacy implementation.
     const server = this.servers.find(s => s.id === serverId);
     if (!server) {
       return {ok: false};
@@ -344,6 +352,7 @@ class ServerStore {
       });
       return {ok: false, error: message};
     }
+    */
   }
 
   private isOvertaken(serverId: string, seq: number): boolean {
@@ -377,10 +386,12 @@ class ServerStore {
    * the probe re-reads the Keychain in that case.
    */
   async fetchRemoteModelCaps(
-    serverId: string,
-    remoteModelId: string,
-    resolvedApiKey?: string,
+    _serverId: string,
+    _remoteModelId: string,
+    _resolvedApiKey?: string,
   ): Promise<void> {
+    return;
+    /* Disabled legacy implementation.
     const server = this.servers.find(s => s.id === serverId);
     if (!server || !profileFor(server.serverType).hasProps) {
       return;
@@ -454,6 +465,7 @@ class ServerStore {
         this.remoteCaps[key] = merged;
       }
     });
+    */
   }
 
   /**
@@ -480,8 +492,10 @@ class ServerStore {
   }
 
   async testServerConnection(
-    serverId: string,
+    _serverId: string,
   ): Promise<{ok: boolean; modelCount: number; error?: string}> {
+    return {ok: false, modelCount: 0, error: 'Remote servers are disabled in Sarvayel.'};
+    /* Disabled legacy implementation.
     const server = this.servers.find(s => s.id === serverId);
     if (!server) {
       return {ok: false, modelCount: 0, error: 'Server not found'};
@@ -489,6 +503,7 @@ class ServerStore {
 
     const apiKey = await this.getApiKey(serverId);
     return testConnection(server.url, apiKey, server.requestTimeoutMs);
+    */
   }
 
   acknowledgePrivacyNotice(): void {
