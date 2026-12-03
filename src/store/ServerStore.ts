@@ -1,4 +1,4 @@
-import {makeAutoObservable, observable, runInAction} from 'mobx';
+import {makeAutoObservable, observable} from 'mobx';
 import * as Keychain from 'react-native-keychain';
 
 import {
@@ -12,10 +12,6 @@ import {deriveListCapsMap} from '../api/servers';
 
 const KEYCHAIN_SERVICE_PREFIX = 'pocketpal-server-';
 
-/**
- * The fields a `RemoteModelCaps` entry answers with — everything except the
- * provenance it carries. A probe that resolves none of them said nothing.
- */
 /**
  * Shared by every path that invalidates per-model state, so a new map cannot
  * be added to one and forgotten in the other.
@@ -201,11 +197,7 @@ class ServerStore {
     }
   }
 
-  /**
-   * The only writer of `serverModels` and `listReads`. A response from a url
-   * the server has since left, or one overtaken by a later-started read,
-   * writes nothing: a late older answer must not settle against newer state.
-   */
+  /** Remote server model discovery is disabled in Sarvayel. */
   async fetchModelsForServer(
     _serverId: string,
   ): Promise<{ok: boolean; error?: string}> {
