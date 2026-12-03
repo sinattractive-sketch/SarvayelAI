@@ -2839,30 +2839,9 @@ class ModelStore {
     return undefined;
   }
 
-  /**
-   * Derived from `serverStore.userSelectedModels` and `serverStore.servers` —
-   * not from `serverModels`, so the list a server currently advertises does not
-   * change which cards exist. Remote models are never stored in the persisted
-   * `models` array.
-   */
+  /** Remote model servers are intentionally unavailable in Sarvayel. */
   get remoteModels(): Model[] {
-    const models: Model[] = [];
-    for (const selected of serverStore.userSelectedModels) {
-      const server = serverStore.servers.find(s => s.id === selected.serverId);
-      if (!server) {
-        continue;
-      }
-      // Use the remote model ID as the display name
-      models.push(
-        createRemoteModel({
-          serverId: selected.serverId,
-          serverName: server.name,
-          remoteModelId: selected.remoteModelId,
-          modelName: selected.remoteModelId,
-        }),
-      );
-    }
-    return models;
+    return [];
   }
 
   setActiveModel(modelId: string) {
@@ -2873,7 +2852,11 @@ class ModelStore {
    * Set a remote model as the active model and create an OpenAI completion engine.
    * Releases any active local context first.
    */
-  setRemoteModel = async (model: Model): Promise<void> => {
+  setRemoteModel = async (_model: Model): Promise<void> => {
+    throw new Error('Remote models are disabled in Sarvayel. Use a downloaded local model.');
+
+    /* Disabled remote-server implementation is intentionally unreachable. */
+    /*
     if (!model.serverId || !model.remoteModelId) {
       throw new Error('Model is missing remote configuration');
     }
@@ -2926,6 +2909,7 @@ class ModelStore {
         .ensureLoaded(model.serverId, model.remoteModelId)
         .catch(() => {});
     }
+    */
   };
 
   /**
@@ -2936,10 +2920,9 @@ class ModelStore {
    */
   selectModel = async (model: Model): Promise<void> => {
     if (model.origin === ModelOrigin.REMOTE) {
-      await this.setRemoteModel(model);
-    } else {
-      await this.initContext(model);
+      throw new Error('Remote models are disabled in Sarvayel.');
     }
+    await this.initContext(model);
   };
 
   downloadHFModel = async (
