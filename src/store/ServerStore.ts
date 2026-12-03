@@ -1,8 +1,6 @@
 import {makeAutoObservable, observable, runInAction} from 'mobx';
 import * as Keychain from 'react-native-keychain';
 
-import {fetchModelsWithHeaders, testConnection} from '../api/openai';
-import {fetchServerProps, PROPS_TIMEOUT_MS} from '../api/llamaServer/props';
 import {
   ListDerivedCaps,
   RemoteModelCaps,
@@ -10,9 +8,7 @@ import {
   ServerConfig,
 } from '../utils/types';
 import {ReasoningCapability} from '../utils/reasoningCapability';
-import {toServerType} from '../utils/serverTypes';
 import {deriveListCapsMap} from '../api/servers';
-import {profileFor} from '../api/servers';
 
 const KEYCHAIN_SERVICE_PREFIX = 'pocketpal-server-';
 
@@ -20,31 +16,6 @@ const KEYCHAIN_SERVICE_PREFIX = 'pocketpal-server-';
  * The fields a `RemoteModelCaps` entry answers with — everything except the
  * provenance it carries. A probe that resolves none of them said nothing.
  */
-const CAPS_FIELDS = [
-  'contextLength',
-  'supportsVision',
-  'samplerDefaults',
-] as const;
-
-const isUnusableCaps = (caps: RemoteModelCaps) =>
-  CAPS_FIELDS.every(f => caps[f] === undefined);
-
-const shallowEqual = (
-  a: Record<string, unknown> | undefined,
-  b: Record<string, unknown> | undefined,
-): boolean => {
-  if (a === b) {
-    return true;
-  }
-  if (!a || !b) {
-    return false;
-  }
-  const keys = Object.keys(a);
-  return (
-    keys.length === Object.keys(b).length && keys.every(k => a[k] === b[k])
-  );
-};
-
 /**
  * Shared by every path that invalidates per-model state, so a new map cannot
  * be added to one and forgotten in the other.
@@ -59,18 +30,6 @@ function dropServerEntries<T>(
   );
 }
 
-/**
- * What the latest list read of one server established. Live-only: it describes
- * a backend the app may not reach next launch.
- */
-export interface ListRead {
-  /** `readSeq` after this read's start, so later-started reads compare higher. */
-  seq: number;
-  /** The body carried a top-level `models` key (a single-model server does). */
-  hasModelsKey: boolean;
-  /** The latest read failed and none has succeeded since. */
-  stale: boolean;
-}
 
 class ServerStore {
   servers: ServerConfig[] = [];
@@ -86,9 +45,7 @@ class ServerStore {
   isLoading = false;
   error: string | null = null;
   privacyNoticeAcknowledged = false;
-  listReads: Record<string, ListRead> = {};
   appActive = true;
-  private readCounter = 0;
 
   constructor() {
     makeAutoObservable(this, {
@@ -106,62 +63,13 @@ class ServerStore {
     this.userSelectedModels = [];
   }
 
-  /** Counts every list read at its start, store-wide. */
-  get readSeq(): number {
-    return this.readCounter;
-  }
-
   // Actions
   addServer(_config: Omit<ServerConfig, 'id'>): string {
     throw new Error('Remote servers are disabled in Sarvayel.');
-    /* Disabled legacy implementation.
-    const id = `server-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    const newServer: ServerConfig = {
-      ...config,
-      id,
-    };
-    if (newServer.serverType !== undefined) {
-      newServer.serverType = toServerType(newServer.serverType);
-    }
-    this.servers.push(newServer);
-    return id;
-    */
   }
 
   updateServer(_id: string, _updates: Partial<ServerConfig>): boolean {
     return false;
-    /* Disabled legacy implementation.
-    const server = this.servers.find(s => s.id === id);
-    if (!server) {
-      return false;
-    }
-    // Caps and the model list are both what the configured backend reported.
-    // Repointing the url or switching the server type makes them describe
-    // something else: resolveRemoteCaps has no way to tell, and a stale
-    // single-entry list would let servesOnlyModel clear the bare-retry gate
-    // against a router. Drop both and let the next probe / fetch repopulate.
-    // Reasoning state survives: it carries user declarations, and it is not
-    // server-reported.
-    const normalised =
-      updates.serverType !== undefined
-        ? {...updates, serverType: toServerType(updates.serverType)}
-        : updates;
-    // Both sides of the type comparison are normalised: a legacy row whose key
-    // is absent already means 'unknown', so saving 'unknown' over it changes
-    // nothing and must not discard what the server reported.
-    const invalidatesDiscovery =
-      (normalised.url !== undefined && normalised.url !== server.url) ||
-      (normalised.serverType !== undefined &&
-        normalised.serverType !== toServerType(server.serverType));
-
-    Object.assign(server, normalised);
-
-    if (invalidatesDiscovery) {
-      this.remoteCaps = dropServerEntries(this.remoteCaps, id);
-      this.dropList(id);
-    }
-    return invalidatesDiscovery;
-    */
   }
 
   removeServer(id: string): void {
@@ -302,184 +210,17 @@ class ServerStore {
     _serverId: string,
   ): Promise<{ok: boolean; error?: string}> {
     return {ok: false, error: 'Remote servers are disabled in Sarvayel.'};
-    /* Disabled legacy implementation.
-    const server = this.servers.find(s => s.id === serverId);
-    if (!server) {
-      return {ok: false};
-    }
-
-    const seq = ++this.readCounter;
-    this.isLoading = true;
-    this.error = null;
-
-    const {url} = server;
-    try {
-      const apiKey = await this.getApiKey(serverId);
-      const {models, hasModelsKey} = await fetchModelsWithHeaders(
-        url,
-        apiKey,
-        server.requestTimeoutMs,
-      );
-
-      runInAction(() => {
-        this.isLoading = false;
-        const current = this.servers.find(s => s.id === serverId);
-        if (current?.url !== url || this.isOvertaken(serverId, seq)) {
-          return;
-        }
-        this.serverModels.set(serverId, models);
-        this.listReads[serverId] = {
-          seq,
-          hasModelsKey: hasModelsKey === true,
-          stale: false,
-        };
-        current.lastConnected = Date.now();
-      });
-      return {ok: true};
-    } catch (error: any) {
-      const message: string = error.message || 'Failed to fetch models';
-      runInAction(() => {
-        this.isLoading = false;
-        const current = this.servers.find(s => s.id === serverId);
-        if (current?.url !== url) {
-          return;
-        }
-        this.error = message;
-        const read = this.listReads[serverId];
-        if (read && !this.isOvertaken(serverId, seq)) {
-          read.stale = true;
-        }
-      });
-      return {ok: false, error: message};
-    }
-    */
   }
 
-  private isOvertaken(serverId: string, seq: number): boolean {
-    return (this.listReads[serverId]?.seq ?? 0) > seq;
-  }
 
-  /**
-   * Probe GET /props for one remote model and merge what it reports into
-   * remoteCaps. llama.cpp only; callers invoke it detached, and it never
-   * throws or rejects.
-   *
-   * At most two requests: the scoped one, and — only when the server is
-   * provably serving this one model — a bare retry, which is what a
-   * single-model llama-server has always answered correctly. On a multi-model
-   * server the bare form describes whichever model happens to be resident, so
-   * it is never issued there and the caps simply stay unknown.
-   *
-   * Merges field-wise within one backend: a response that resolves only one
-   * field must not blank a known other, and a probe that resolves nothing
-   * writes nothing. Across backends there is nothing to merge — an entry
-   * probed against another url is replaced, not blended.
-   *
-   * The written entry carries the url it was probed against, so a reader can
-   * tell whether it describes the backend a live session is bound to.
-   *
-   * A shorter server timeout is honoured, a longer one is not:
-   * `requestTimeoutMs` is a free numeric input, and detached work must stay
-   * bounded by `PROPS_TIMEOUT_MS` per request.
-   *
-   * `resolvedApiKey` undefined is indistinguishable from a keyless server, so
-   * the probe re-reads the Keychain in that case.
-   */
   async fetchRemoteModelCaps(
     _serverId: string,
     _remoteModelId: string,
     _resolvedApiKey?: string,
   ): Promise<void> {
-    return;
-    /* Disabled legacy implementation.
-    const server = this.servers.find(s => s.id === serverId);
-    if (!server || !profileFor(server.serverType).hasProps) {
-      return;
-    }
-
-    // Snapshot: `server` is the live observable, so updateServer mutates it
-    // in place while the probe is in flight.
-    const probedUrl = server.url;
-    const probedType = server.serverType;
-
-    const timeoutMs = Math.min(
-      server.requestTimeoutMs ?? PROPS_TIMEOUT_MS,
-      PROPS_TIMEOUT_MS,
-    );
-
-    const apiKey = resolvedApiKey ?? (await this.getApiKey(serverId));
-    let caps = await fetchServerProps(
-      probedUrl,
-      apiKey,
-      timeoutMs,
-      remoteModelId,
-    );
-
-    if (isUnusableCaps(caps) && this.servesOnlyModel(serverId, remoteModelId)) {
-      caps = await fetchServerProps(probedUrl, apiKey, timeoutMs);
-    }
-
-    if (isUnusableCaps(caps)) {
-      return;
-    }
-
-    runInAction(() => {
-      // The probe is detached, so the server may have been removed or
-      // repointed while it was in flight. Both prune this key, and both make
-      // the answer describe a backend that is no longer configured — writing
-      // now would resurrect it.
-      const current = this.servers.find(s => s.id === serverId);
-      if (
-        !current ||
-        current.url !== probedUrl ||
-        current.serverType !== probedType
-      ) {
-        return;
-      }
-      const key = `${serverId}/${remoteModelId}`;
-      // Carried field by field rather than by spreading the hydrated entry: a
-      // field dropped from the schema would otherwise survive for the life of
-      // the entry, so its removal could never take effect.
-      const prior =
-        this.remoteCaps[key]?.probedUrl === probedUrl
-          ? this.remoteCaps[key]
-          : undefined;
-      const merged: RemoteModelCaps = {
-        ...(prior && {
-          contextLength: prior.contextLength,
-          supportsVision: prior.supportsVision,
-          samplerDefaults: prior.samplerDefaults,
-        }),
-        ...caps,
-        probedUrl,
-      };
-      // `samplerDefaults` is compared by content: a fresh object holding the
-      // same numbers is the same answer, and rewriting it would make an
-      // unchanged probe look like news to every observer.
-      const unchanged =
-        prior &&
-        prior.contextLength === merged.contextLength &&
-        prior.supportsVision === merged.supportsVision &&
-        shallowEqual(prior.samplerDefaults, merged.samplerDefaults);
-      if (!unchanged) {
-        this.remoteCaps[key] = merged;
-      }
-    });
-    */
+    // Remote capability discovery is disabled in Sarvayel.
   }
 
-  /**
-   * True only when the server's model list is known and holds exactly this one
-   * model. The list is not persisted, so an absent one means unknown, and
-   * unknown does not pass: a genuine single-model server that was offline
-   * during the post-hydration fetch is skipped here too. Losing a bare retry
-   * costs nothing but an unknown capability; taking one on a multi-model
-   * server would attribute the resident model's props to this one.
-   */
-  private servesOnlyModel(serverId: string, remoteModelId: string): boolean {
-    const models = this.serverModels.get(serverId);
-    return models?.length === 1 && models[0].id === remoteModelId;
-  }
 
   async fetchAllRemoteModels(): Promise<void> {
     if (this.servers.length === 0) {
@@ -495,15 +236,6 @@ class ServerStore {
     _serverId: string,
   ): Promise<{ok: boolean; modelCount: number; error?: string}> {
     return {ok: false, modelCount: 0, error: 'Remote servers are disabled in Sarvayel.'};
-    /* Disabled legacy implementation.
-    const server = this.servers.find(s => s.id === serverId);
-    if (!server) {
-      return {ok: false, modelCount: 0, error: 'Server not found'};
-    }
-
-    const apiKey = await this.getApiKey(serverId);
-    return testConnection(server.url, apiKey, server.requestTimeoutMs);
-    */
   }
 
   acknowledgePrivacyNotice(): void {
