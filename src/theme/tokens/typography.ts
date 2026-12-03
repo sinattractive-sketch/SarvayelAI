@@ -27,14 +27,14 @@ import {TokenTypography, TypographyStyle} from './types';
 // italics, alt `g`). PostScript names match the original family so RN
 // font lookup is unchanged.
 export const FONT_FAMILIES = {
-  INTER_REGULAR: 'Inter-Regular',
-  INTER_MEDIUM: 'Inter-Medium',
-  FRAUNCES_REGULAR: 'Fraunces-Regular',
-  FRAUNCES_MEDIUM: 'Fraunces-Medium',
-  FRAUNCES_ITALIC: 'Fraunces-Italic',
-  FRAUNCES_MEDIUM_ITALIC: 'Fraunces-MediumItalic',
-  JETBRAINS_MONO_REGULAR: 'JetBrainsMono-Regular',
-  JETBRAINS_MONO_MEDIUM: 'JetBrainsMono-Medium',
+  INTER_REGULAR: 'Parastoo_2',
+  INTER_MEDIUM: 'Parastoo_2',
+  FRAUNCES_REGULAR: 'Parastoo_2',
+  FRAUNCES_MEDIUM: 'Parastoo_2',
+  FRAUNCES_ITALIC: 'Parastoo_2',
+  FRAUNCES_MEDIUM_ITALIC: 'Parastoo_2',
+  JETBRAINS_MONO_REGULAR: 'Parastoo_2',
+  JETBRAINS_MONO_MEDIUM: 'Parastoo_2',
 } as const;
 
 /**
@@ -57,21 +57,7 @@ export const FONT_FAMILIES = {
  * locale's characters against the bundled TTFs before omitting it here.
  * Portuguese needs only Latin-1 (ã õ ç á é í ó ú â ê ô à) and is covered.
  */
-export const NON_LATIN_LOCALES: ReadonlyArray<AvailableLanguage> = [
-  'ar',
-  'fa',
-  'he',
-  'ja',
-  'ko',
-  'pl',
-  'ru',
-  'uk',
-  'zh',
-  'zh_Hant',
-];
-
-const isNonLatinLocale = (locale: AvailableLanguage): boolean =>
-  NON_LATIN_LOCALES.includes(locale);
+export const NON_LATIN_LOCALES: ReadonlyArray<AvailableLanguage> = ['fa'];
 
 /**
  * Base typography tokens. Values mirror the canonical Figma file
@@ -200,30 +186,9 @@ export const typography: TokenTypography = {
  */
 export function typographyForLocale(
   style: keyof TokenTypography,
-  locale: AvailableLanguage,
+  _locale: AvailableLanguage,
 ): TypographyStyle {
-  const base = typography[style];
-  if (!isNonLatinLocale(locale)) {
-    return base;
-  }
-  switch (base.fontFamily) {
-    case FONT_FAMILIES.FRAUNCES_REGULAR:
-      return {...base, fontFamily: FONT_FAMILIES.INTER_REGULAR};
-    case FONT_FAMILIES.FRAUNCES_MEDIUM:
-      return {...base, fontFamily: FONT_FAMILIES.INTER_MEDIUM};
-    case FONT_FAMILIES.FRAUNCES_ITALIC:
-    case FONT_FAMILIES.FRAUNCES_MEDIUM_ITALIC:
-      // Synthesised italic on Inter rather than shipping Inter-Italic
-      // cuts (~200KB per cut for an accent-only style).
-      return {
-        ...base,
-        fontFamily: FONT_FAMILIES.INTER_MEDIUM,
-        fontStyle: 'italic',
-      };
-    default:
-      // Inter family and JetBrains Mono — no swap.
-      return base;
-  }
+  return typography[style];
 }
 
 /**
