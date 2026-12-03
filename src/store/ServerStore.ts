@@ -81,10 +81,8 @@ class ServerStore {
     this.removeApiKey(id);
   }
 
-  /** The list and the record of the read that produced it go together. */
   private dropList(id: string): void {
     this.serverModels.delete(id);
-    delete this.listReads[id];
   }
 
   addUserSelectedModel(serverId: string, remoteModelId: string): void {
@@ -135,12 +133,7 @@ class ServerStore {
     }
   }
 
-  /**
-   * What the fetched model lists say about each model, keyed by full model id.
-   * A computed with no writer and no persistence: `serverModels` is already
-   * replaced by every fetch, dropped when a server url or type changes and
-   * dropped with the server, so these cannot outlive the url they came from.
-   */
+  /** Remote model capability lists are unavailable in Sarvayel. */
   get listCaps(): Record<string, ListDerivedCaps> {
     return deriveListCapsMap(this.servers, this.serverModels);
   }
