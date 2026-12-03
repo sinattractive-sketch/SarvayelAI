@@ -24,7 +24,6 @@ import {
   modelStore,
   chatSessionStore,
   palStore,
-  serverStore,
   ttsStore,
   uiStore,
   voiceModeStore,
@@ -133,7 +132,7 @@ export const ChatScreen: React.FC = observer(() => {
   // (fail-open on 'unknown' so remote + missed-local models are reachable).
   const reasoningCapability = resolveReasoningCapability(
     modelStore.activeModel,
-    serverStore.remoteReasoning,
+    {},
   );
   const thinkingSupported =
     !!modelStore.activeModel && reasoningCapability.isReasoning !== 'no';
@@ -218,7 +217,7 @@ export const ChatScreen: React.FC = observer(() => {
 
   // Persist the on/off intent (and optional effort) onto both the local
   // enable_thinking flag and the reasoning carrier so the remote wire path
-  // (the profile in src/api/servers/) and the local hook both see it.
+  // the local inference hook sees it.
   // Preserves pal overrides. No active session: stage on the new-chat
   // override field — the resolver applies it as the last layer and session
   // creation bakes it in, without touching newChatCompletionSettings.
@@ -243,7 +242,7 @@ export const ChatScreen: React.FC = observer(() => {
   };
 
   // Simple on/off pill (effortless models): carries the on/off intent on the
-  // reasoning carrier (effort undefined) so remote OFF is not a no-op.
+  // reasoning carrier (effort undefined) for local inference.
   const handleThinkingToggle = async (enabled: boolean) => {
     await persistReasoning(enabled);
   };
