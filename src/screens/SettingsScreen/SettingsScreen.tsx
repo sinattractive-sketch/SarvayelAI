@@ -7,7 +7,6 @@ import {
   ScrollView,
   type TextInputInstance,
   Alert,
-  Linking,
   TouchableOpacity,
 } from 'react-native';
 
@@ -30,7 +29,6 @@ import {
   MoonIcon,
   CpuChipIcon,
   ShareIcon,
-  LinkExternalIcon,
   VolumeOnIcon,
   MicrophoneIcon,
   VoiceWaveformIcon,
@@ -83,10 +81,6 @@ import {
   getAllowedCacheTypeKOptions,
   getAllowedCacheTypeVOptions,
 } from '../../utils/flashAttnCompatibility';
-
-// OpenCL documentation URL (not localized)
-const OPENCL_DOCS_URL =
-  'https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/OPENCL.md#model-preparation';
 
 const languageName = (code: string): string =>
   code in languageDisplayNames
@@ -417,24 +411,7 @@ export const SettingsScreen: React.FC = observer(() => {
                       <Text variant="labelSmall" style={styles.textDescription}>
                         {l10n.settings.openCLQuantizationNote}
                       </Text>
-                      <TouchableOpacity
-                        onPress={() => Linking.openURL(OPENCL_DOCS_URL)}
-                        style={styles.linkContainer}>
-                        <Text
-                          variant="labelSmall"
-                          style={[
-                            styles.textDescription,
-                            {color: theme.colors.primary},
-                          ]}>
-                          {l10n.settings.openCLDocsLink}
-                        </Text>
-                        <LinkExternalIcon
-                          width={12}
-                          height={12}
-                          stroke={theme.colors.primary}
-                          style={styles.linkIcon}
-                        />
-                      </TouchableOpacity>
+
                     </View>
                   )}
               </View>
@@ -1474,12 +1451,6 @@ export const SettingsScreen: React.FC = observer(() => {
               </Card.Content>
             </Card>
           )}
-
-          <PurchasesCard onSignInPress={() => setShowAuthSheet(true)} />
-
-          <AccountCard />
-
-          <LocalApiServerCard />
 
           {/* Export Options */}
           <Card elevation={0} style={styles.card}>
