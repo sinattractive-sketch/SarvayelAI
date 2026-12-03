@@ -20,7 +20,7 @@ import {
   GestureHandlerRootView,
 } from 'react-native-gesture-handler';
 
-import {asrStore, purchaseStore, ttsStore, uiStore} from './src/store';
+import {asrStore, ttsStore, uiStore} from './src/store';
 import {useTheme} from './src/hooks';
 import {useDeepLinking} from './src/hooks/useDeepLinking';
 import {useNavigationBarAppearance} from './src/hooks/useNavigationBarAppearance';
@@ -33,21 +33,14 @@ import {ROUTES} from './src/utils/navigationConstants';
 import {
   SidebarContent,
   ModelsHeaderRight,
-  PalHeaderRight,
   HeaderLeft,
   AppWithMigration,
   TTSSetupSheet,
   DownloadOverlay,
-  HubRunSheetHost,
-  PlusA11yScope,
-  PlusHost,
 } from './src/components';
 import {
   AutomationBridge,
   BenchmarkRunnerScreen,
-  PlusTestFeatureScreen,
-  fakeStore,
-  plusShipOverride,
 } from './src/__automation__';
 import {
   ChatScreen,
@@ -59,16 +52,10 @@ import {
   // Dev tools screen. Only available in debug mode.
   DevToolsScreen,
 } from './src/screens';
-import PalsScreen from './src/screens/PalsScreen';
 import {OnboardingStack} from './src/screens/OnboardingScreens';
 
 // Check if app is in debug mode
 const isDebugMode = __DEV__;
-
-if (__E2E__) {
-  fakeStore.restore();
-  plusShipOverride.restore();
-}
 
 const Drawer = createDrawerNavigator();
 
@@ -121,12 +108,6 @@ const App = observer(() => {
     });
   }, []);
 
-  React.useEffect(() => {
-    purchaseStore
-      .start(__E2E__ ? {store: fakeStore, beforeInit: fakeStore.restore} : {})
-      .catch(error => console.warn('Purchase recovery failed:', error));
-  }, []);
-
   return (
     <GestureHandlerRootView style={styles.root}>
       <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
@@ -137,7 +118,6 @@ const App = observer(() => {
             <L10nContext.Provider value={currentL10n}>
               <NavigationContainer>
                 <DeepLinkHandler />
-                <PlusA11yScope>
                   <BottomSheetModalProvider>
                     <SwitchPoint
                       drawer={
@@ -162,15 +142,6 @@ const App = observer(() => {
                             component={gestureHandlerRootHOC(ChatScreen)}
                             options={{
                               headerShown: false,
-                            }}
-                          />
-                          <Drawer.Screen
-                            name={ROUTES.PALS}
-                            component={gestureHandlerRootHOC(PalsScreen)}
-                            options={{
-                              headerRight: () => <PalHeaderRight />,
-                              headerStyle: styles.headerWithoutDivider,
-                              title: currentL10n.screenTitles.pals,
                             }}
                           />
                           <Drawer.Screen
@@ -240,28 +211,12 @@ const App = observer(() => {
                               }}
                             />
                           )}
-                          {__E2E__ && (
-                            <Drawer.Screen
-                              name={ROUTES.PLUS_TEST_FEATURE}
-                              component={gestureHandlerRootHOC(
-                                PlusTestFeatureScreen,
-                              )}
-                              options={{
-                                headerStyle: styles.headerWithoutDivider,
-                                title: 'Plus Test Feature',
-                                drawerItemStyle: {display: 'none'},
-                              }}
-                            />
-                          )}
                         </Drawer.Navigator>
                       }
                     />
                     <TTSSetupSheet />
                     <DownloadOverlay />
-                    <HubRunSheetHost />
                   </BottomSheetModalProvider>
-                </PlusA11yScope>
-                <PlusHost />
               </NavigationContainer>
             </L10nContext.Provider>
           </PaperProvider>
