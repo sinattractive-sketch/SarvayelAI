@@ -39,7 +39,6 @@ import {
 
 import ImageView from './ImageView';
 import {BannerRow} from './BannerRow';
-import {RouterLoadStatus, boundRouterLoad} from '../RouterLoadStatus';
 import {createStyles} from './styles';
 
 import {IncreaseContextSheet} from '../IncreaseContextSheet';
