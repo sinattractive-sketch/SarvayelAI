@@ -33,7 +33,7 @@ import {isDraftOnlyFilename} from './mtp';
 
 export const L10nContext = React.createContext<
   (typeof l10n)[keyof typeof l10n]
->(l10n.en);
+>(l10n.fa);
 export const UserContext = React.createContext<User | undefined>(undefined);
 
 /** Returns size in bytes of the provided text */
