@@ -87,6 +87,7 @@ class ServerStore {
   error: string | null = null;
   privacyNoticeAcknowledged = false;
   listReads: Record<string, ListRead> = {};
+  appActive = true;
   private readCounter = 0;
 
   constructor() {
