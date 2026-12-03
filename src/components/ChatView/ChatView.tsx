@@ -199,17 +199,11 @@ export interface ChatProps extends Omit<ChatTopLevelProps, 'onSendPress'> {
  * its deps), and FlatList would unmount + remount the header every
  * ~50ms — killing both Animated.loop and setInterval.
  */
-const PendingIndicatorView: React.FC = observer(() =>
-  !chatSessionStore.isStopping && boundRouterLoad() ? (
-    <RouterLoadStatus />
-  ) : (
-    <PendingIndicator
-      pendingTalentNames={chatSessionStore.agentUiState.pendingTalentNames}
-      toolCallTokenCount={chatSessionStore.toolCallTokenCount}
-      isStopping={chatSessionStore.isStopping}
-    />
-  ),
-);
+const PendingIndicatorView: React.FC = observer(() => (
+  <PendingIndicator
+    pendingTalentNames={chatSessionStore.agentUiState.pendingTalentNames}
+  />
+));
 
 type L10n = React.ContextType<typeof L10nContext>;
 
