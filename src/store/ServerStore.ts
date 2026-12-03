@@ -87,11 +87,7 @@ class ServerStore {
   error: string | null = null;
   privacyNoticeAcknowledged = false;
   listReads: Record<string, ListRead> = {};
-  appActive = true;
-
   private readCounter = 0;
-  private lastFetchTime = 0;
-  private appStateSubscription: any = null;
 
   constructor() {
     makeAutoObservable(this, {
@@ -476,8 +472,6 @@ class ServerStore {
     if (this.servers.length === 0) {
       return;
     }
-
-    this.lastFetchTime = Date.now();
 
     await Promise.all(
       this.servers.map(server => this.fetchModelsForServer(server.id)),
