@@ -3,7 +3,8 @@ import {Linking, Alert} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
 import {deepLinkService, DeepLinkParams} from '../services/DeepLinkService';
-import {chatSessionStore, palStore, deepLinkStore} from '../store';
+import {isHubLink, parseHubRunURL} from '../services/hubRunLink';
+import {chatSessionStore, palStore, deepLinkStore, uiStore} from '../store';
 import {ROUTES} from '../utils/navigationConstants';
 import {isBenchmarkRunnerUrl, parseBenchmarkAutostart} from '../__automation__/benchmarkRoute';
 
@@ -32,6 +33,20 @@ export const useDeepLinking = () => {
     [navigation],
   );
 
+  // Hugging Face hub/run links are part of the temporary model downloader.
+  const handleHubRunLink = useCallback((url: string) => {
+    const request = parseHubRunURL(url);
+    if (!request) {
+      Alert.alert(
+        uiStore.l10n.models.hubRun.invalidLinkTitle,
+        uiStore.l10n.models.hubRun.invalidLinkMessage,
+        [{text: uiStore.l10n.common.ok}],
+      );
+      return;
+    }
+    deepLinkStore.setPendingHubRun(request);
+  }, []);
+
   const handleDeepLink = useCallback(
     async (params: DeepLinkParams) => {
       if (__E2E__) {
@@ -45,8 +60,11 @@ export const useDeepLinking = () => {
           params.queryParams.message,
         );
       }
+      if (isHubLink(params.url)) {
+        handleHubRunLink(params.url);
+      }
     },
-    [handleChatDeepLink, navigation],
+    [handleChatDeepLink, handleHubRunLink, navigation],
   );
 
   useEffect(() => {
@@ -57,6 +75,21 @@ export const useDeepLinking = () => {
       deepLinkService.cleanup();
     };
   }, [handleDeepLink]);
+
+  // Hugging Face hub/run links are part of the temporary model downloader.
+  const handleHubRunLink = useCallback((url: string) => {
+    const request = parseHubRunURL(url);
+    if (!request) {
+      Alert.alert(
+        uiStore.l10n.models.hubRun.invalidLinkTitle,
+        uiStore.l10n.models.hubRun.invalidLinkMessage,
+        [{text: uiStore.l10n.common.ok}],
+      );
+      return;
+    }
+    deepLinkStore.setPendingHubRun(request);
+  }, []);
+
 
   // Test-only local benchmark launch; no production network/deep-link service.
   useEffect(() => {
@@ -73,6 +106,11 @@ export const useDeepLinking = () => {
     return () => sub.remove();
   }, [navigation]);
 };
+
+export const useHubRunSheet = () => ({
+  pendingHubRun: deepLinkStore.pendingHubRun,
+  clearPendingHubRun: () => deepLinkStore.clearPendingHubRun(),
+});
 
 export const usePendingMessage = () => ({
   pendingMessage: deepLinkStore.pendingMessage,
