@@ -71,7 +71,7 @@ import {
   clearAllSessionCaches,
   getSessionCacheInfo,
 } from '../../utils';
-import {type AvailableLanguage, languageDisplayNames, t} from '../../locales';
+import {t} from '../../locales';
 import {asrTierHint, asrTierLabel} from '../../utils/asrTierLabel';
 import {checkGpuSupport} from '../../utils/deviceCapabilities';
 import {exportLegacyChatSessions} from '../../utils/exportUtils';
@@ -81,11 +81,6 @@ import {
   getAllowedCacheTypeKOptions,
   getAllowedCacheTypeVOptions,
 } from '../../utils/flashAttnCompatibility';
-
-const languageName = (code: string): string =>
-  code in languageDisplayNames
-    ? languageDisplayNames[code as AvailableLanguage]
-    : code.toUpperCase();
 
 export const SettingsScreen: React.FC = observer(() => {
   const l10n = useContext(L10nContext);
@@ -1100,26 +1095,10 @@ export const SettingsScreen: React.FC = observer(() => {
                       <Text variant="bodyMedium" style={styles.textLabel}>
                         {l10n.voiceInput.spokenLanguageLabel}
                       </Text>
-                      <Text
-                        variant="labelSmall"
-                        style={styles.textDescription}
-                        testID="asr-spoken-language">
-                        {asrStore.spokenLanguage
-                          ? t(l10n.voiceInput.spokenLanguageDetected, {
-                              language: languageName(asrStore.spokenLanguage),
-                            })
-                          : l10n.voiceInput.spokenLanguageAuto}
+                      <Text variant="labelSmall" style={styles.textDescription} testID="asr-spoken-language">
+                        فارسی
                       </Text>
                     </View>
-                    {asrStore.spokenLanguage && (
-                      <Button
-                        mode="outlined"
-                        testID="asr-reset-language"
-                        onPress={() => asrStore.setSpokenLanguage(null)}
-                        style={styles.menuButton}>
-                        {l10n.voiceInput.resetLanguageCta}
-                      </Button>
-                    )}
                   </View>
                 )}
 
