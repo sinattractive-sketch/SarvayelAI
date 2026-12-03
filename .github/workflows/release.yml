@@ -106,7 +106,7 @@ jobs:
           ruby-version: '3.2.3'  # Specify a Ruby version
           bundler-cache: true
 
-      # Step 6: Combined version bump
+      # Step 6: Android version bump
       - name: Bump versions
         working-directory: ${{ github.workspace }}
         run: bundle exec fastlane bump_version version_type:${{ github.event_name == 'workflow_dispatch' && github.event.inputs.version_type || 'patch' }}
@@ -130,15 +130,6 @@ jobs:
         working-directory: android
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/pocketpal-release-key.keystore
-
-      # Step 9: Authenticate to Google Cloud
-      - name: Authenticate to Google Cloud
-        id: auth
-        uses: google-github-actions/auth@v2
-        with:
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-          workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
-          create_credentials_file: true
 
       - name: Create empty native config environment
         run: touch .env
