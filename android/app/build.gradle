@@ -146,7 +146,7 @@ android {
         releaseE2e {
             // E2E buildType: inherits 95% of release (Hermes, minify toggle,
             // proguard rules), then overrides:
-            //   1. debuggable=true so `adb shell run-as com.pocketpalai.e2e`
+            //   1. debuggable=true so `adb shell run-as ir.sarvayel.app.e2e`
             //      works for the benchmark-matrix preseed workflow.
             //   2. Debug signing — E2E builds are never shipped to stores.
             //   3. matchingFallbacks so dependencies resolve to their release
@@ -240,19 +240,6 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("androidx.work:work-testing:2.10.5")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
-}
-
-// openiap-google's Compose helper (IapContext) is unreferenced; Gson is used by OpenIapModule.
-configurations.matching {
-    it.name.endsWith('CompileClasspath') || it.name.endsWith('RuntimeClasspath')
-}.configureEach {
-    exclude group: 'androidx.compose.ui'
-    exclude group: 'androidx.compose.runtime'
-}
-
-// react-native-tcp-socket needs BouncyCastle only for TLS servers; the local API server is plain TCP.
-configurations.matching { it.name.endsWith('RuntimeClasspath') }.configureEach {
-    exclude group: 'org.bouncycastle'
 }
 
 project.ext.vectoricons = [
