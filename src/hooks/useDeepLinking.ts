@@ -60,9 +60,7 @@ export const useDeepLinking = () => {
           params.queryParams.message,
         );
       }
-      if (isHubLink(params.url)) {
-        handleHubRunLink(params.url);
-      }
+      if (isHubLink(params.url)) handleHubRunLink(params.url);
     },
     [handleChatDeepLink, handleHubRunLink, navigation],
   );
@@ -76,20 +74,23 @@ export const useDeepLinking = () => {
     };
   }, [handleDeepLink]);
 
-  // Hugging Face hub/run links are part of the temporary model downloader.
-  const handleHubRunLink = useCallback((url: string) => {
-    const request = parseHubRunURL(url);
-    if (!request) {
-      Alert.alert(
-        uiStore.l10n.models.hubRun.invalidLinkTitle,
-        uiStore.l10n.models.hubRun.invalidLinkMessage,
-        [{text: uiStore.l10n.common.ok}],
-      );
-      return;
+  // Android production delivery for the Hugging Face model-download route.
+  useEffect(() => {
+    Linking.getInitialURL()
+      .then(url => {
+        if (url && isHubLink(url)) handleHubRunLink(url);
+      })
+      .catch(() => {});
+    let sub: {remove: () => void} | null = null;
+    try {
+      sub = Linking.addEventListener('url', ({url}) => {
+        if (url && isHubLink(url)) handleHubRunLink(url);
+      });
+    } catch {
+      sub = null;
     }
-    deepLinkStore.setPendingHubRun(request);
-  }, []);
-
+    return () => sub?.remove();
+  }, [handleHubRunLink]);
 
   // Test-only local benchmark launch; no production network/deep-link service.
   useEffect(() => {
