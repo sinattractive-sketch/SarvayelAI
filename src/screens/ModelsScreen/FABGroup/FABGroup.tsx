@@ -59,18 +59,6 @@ export const FABGroup: React.FC<FABGroupProps> = ({
         },
       },
     ];
-    if (hasServers && onManageServers) {
-      items.push({
-        testID: 'manage-servers-fab',
-        icon: 'server-network',
-        label: l10n.settings.manageServers,
-        accessibilityLabel: l10n.settings.manageServers,
-        style: styles.actionButton,
-        onPress: () => {
-          onManageServers();
-        },
-      });
-    }
     return items;
   }, [
     l10n,
