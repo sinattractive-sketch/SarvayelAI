@@ -1,4 +1,3 @@
-import {AppState, AppStateStatus} from 'react-native';
 import {makeAutoObservable, observable, runInAction} from 'mobx';
 import * as Keychain from 'react-native-keychain';
 
@@ -16,9 +15,6 @@ import {deriveListCapsMap} from '../api/servers';
 import {profileFor} from '../api/servers';
 
 const KEYCHAIN_SERVICE_PREFIX = 'pocketpal-server-';
-
-/** Minimum interval between auto-fetch cycles (ms) */
-const FETCH_THROTTLE_MS = 60000;
 
 /**
  * The fields a `RemoteModelCaps` entry answers with — everything except the
@@ -102,7 +98,6 @@ class ServerStore {
       serverModels: observable,
     });
 
-    this.setupAppStateListener();
   }
 
   /** Remote model servers are disabled in Sarvayel's offline build. */
@@ -505,24 +500,6 @@ class ServerStore {
     this.privacyNoticeAcknowledged = true;
   }
 
-  // Auto-fetch on foreground
-  private setupAppStateListener(): void {
-    this.appStateSubscription = AppState.addEventListener(
-      'change',
-      (nextAppState: AppStateStatus) => {
-        runInAction(() => {
-          this.appActive = nextAppState === 'active';
-        });
-        if (nextAppState !== 'active') {
-          return;
-        }
-        const now = Date.now();
-        if (now - this.lastFetchTime > FETCH_THROTTLE_MS) {
-          this.fetchAllRemoteModels();
-        }
-      },
-    );
-  }
 }
 
 export const serverStore = new ServerStore();
