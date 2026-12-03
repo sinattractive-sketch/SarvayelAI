@@ -26,7 +26,7 @@ import {palRepository} from '../repositories/PalRepository';
 
 import {hfAsModel} from '../utils';
 import {resolveHFModelForDownload} from '../utils/hfResolve';
-import {palsHubService} from '../services';
+import {palsHubService} from '../services/palshubDisabled';
 import {registerDefaultTalents} from '../services/talents';
 import {LOOKIE_DEFAULT_MODEL} from './builtinPalModels';
 import {chatTemplates} from '../utils/chat';
