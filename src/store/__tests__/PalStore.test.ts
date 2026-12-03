@@ -1,7 +1,7 @@
 import {runInAction} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {palStore} from '../PalStore';
-import {palsHubService} from '../../services';
+import {palsHubService} from '../../services/palshubDisabled';
 import {palRepository} from '../../repositories/PalRepository';
 import type {Pal} from '../../types/pal';
 import type {PalsHubPal} from '../../types/palshub';
@@ -43,7 +43,7 @@ jest.mock('../../utils/imageUtils', () => ({
   deletePalThumbnail: jest.fn(),
 }));
 
-jest.mock('../../services', () => ({
+jest.mock('../../services/palshubDisabled', () => ({
   palsHubService: {
     getPals: jest.fn(),
     getPal: jest.fn(),
