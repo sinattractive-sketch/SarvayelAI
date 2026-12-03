@@ -2,14 +2,36 @@ import dayjs from 'dayjs';
 import faData from './fa.json';
 import type {Translations} from './types';
 
-/** Sarvayel intentionally ships one locale: Persian. */
-export type AvailableLanguage = 'fa';
-export const supportedLanguages: AvailableLanguage[] = ['fa'];
+/** Sarvayel is a Persian-only application. */
+const languageRegistry = {
+  fa: {displayName: 'فارسی'},
+} as const;
+
+export type AvailableLanguage = keyof typeof languageRegistry;
+export const supportedLanguages = Object.keys(
+  languageRegistry,
+) as AvailableLanguage[];
 export const languageDisplayNames: Record<AvailableLanguage, string> = {
-  fa: 'فارسی',
+  fa: languageRegistry.fa.displayName,
 };
 
-const cache: Record<AvailableLanguage, Translations> = {fa: faData};
+const cache: Partial<Record<AvailableLanguage, Translations>> = {fa: faData};
+
+function requireLanguageData(lang: AvailableLanguage): object | null {
+  switch (lang) {
+    case 'fa':
+      return faData;
+    default:
+      return null;
+  }
+}
+
+function getTranslations(lang: AvailableLanguage): Translations {
+  if (cache[lang]) return cache[lang]!;
+  const data = requireLanguageData(lang);
+  cache[lang] = (data ?? faData) as Translations;
+  return cache[lang]!;
+}
 
 export function _testGetCacheKeys(): string[] {
   return Object.keys(cache);
@@ -17,7 +39,7 @@ export function _testGetCacheKeys(): string[] {
 
 export const l10n = {
   get fa(): Translations {
-    return faData;
+    return getTranslations('fa');
   },
 };
 
