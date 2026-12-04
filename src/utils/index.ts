@@ -268,7 +268,7 @@ export function parseSizeLabel(sizeLabel: string | undefined): number {
 export const getModelSizeString = (
   model: Model,
   isActiveModel: boolean,
-  l10nData = l10n.en,
+  l10nData = l10n.fa,
 ): string => {
   // Get size from context if the model is active.
   // This is relevant only for local models (when we don't know size upfront),
@@ -298,7 +298,7 @@ export const getModelSizeString = (
 export const getModelDescription = (
   model: Model,
   isActiveModel: boolean,
-  l10nData = l10n.en,
+  l10nData = l10n.fa,
 ): string => {
   // Get size and params from context if the model is active.
   // This is relevant only for local models (when we don't know size/params upfront),
