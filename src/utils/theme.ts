@@ -234,4 +234,4 @@ export const buildTheme = ({
 // caller that doesn't have access to `useTheme()`. Locale-swapped values
 // are only observable via the hook.
 export const lightTheme = buildTheme({mode: 'light', language: 'fa'});
-export const darkTheme = buildTheme({mode: 'dark', language: 'en'});
+export const darkTheme = buildTheme({mode: 'dark', language: 'fa'});
