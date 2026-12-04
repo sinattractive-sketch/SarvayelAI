@@ -1,3 +1,4 @@
+# Sarvayel CI: Android only. iOS is intentionally out of scope.
 name: CI Pipeline
 
 on:
