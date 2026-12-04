@@ -34,7 +34,7 @@ export const createMarkdownStyle = (
     ...blockSpacing,
   };
 
-  return {
+  const markdownStyle = {
     paragraph: textBlock,
     h1: {...heading(22, 30), color: text, fontFamily: 'Parastoo_2', writingDirection: 'rtl', textAlign: 'right'},
     h2: {...heading(20, 28), color: text, fontFamily: 'Parastoo_2', writingDirection: 'rtl', textAlign: 'right'},
@@ -93,4 +93,5 @@ export const createMarkdownStyle = (
     },
     spoiler: {color: colors.surfaceContainerHigh},
   };
+  return markdownStyle as MarkdownStyle;
 };
