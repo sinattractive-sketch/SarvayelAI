@@ -22,18 +22,26 @@ export const createMarkdownStyle = (
   const {colors} = theme;
   const isReasoning = variant === 'reasoning';
   const text = isReasoning ? colors.thinkingBubbleText : colors.text;
-  const textBlock = isReasoning
-    ? {color: text, fontSize: 14, lineHeight: 20, ...blockSpacing}
-    : {color: text, fontSize: 16, lineHeight: 22, ...blockSpacing};
+  // Persian-first text defaults: bundled Parastoo font, RTL flow and
+  // justified multi-line prose. Code blocks retain their own direction.
+  const textBlock = {
+    color: text,
+    fontFamily: 'Parastoo_2',
+    writingDirection: 'rtl' as const,
+    textAlign: 'justify' as const,
+    fontSize: isReasoning ? 14 : 16,
+    lineHeight: isReasoning ? 22 : 26,
+    ...blockSpacing,
+  };
 
   return {
     paragraph: textBlock,
-    h1: {...heading(22, 28), color: text},
-    h2: {...heading(20, 26), color: text},
-    h3: {...heading(18, 24), color: text},
-    h4: {...heading(17, 22), color: text},
-    h5: {...heading(16, 22), color: text},
-    h6: {...heading(16, 22), color: text},
+    h1: {...heading(22, 30), color: text, fontFamily: 'Parastoo_2', writingDirection: 'rtl', textAlign: 'right'},
+    h2: {...heading(20, 28), color: text, fontFamily: 'Parastoo_2', writingDirection: 'rtl', textAlign: 'right'},
+    h3: {...heading(18, 26), color: text, fontFamily: 'Parastoo_2', writingDirection: 'rtl', textAlign: 'right'},
+    h4: {...heading(17, 24), color: text, fontFamily: 'Parastoo_2', writingDirection: 'rtl', textAlign: 'right'},
+    h5: {...heading(16, 24), color: text, fontFamily: 'Parastoo_2', writingDirection: 'rtl', textAlign: 'right'},
+    h6: {...heading(16, 24), color: text, fontFamily: 'Parastoo_2', writingDirection: 'rtl', textAlign: 'right'},
     list: {
       ...textBlock,
       marginLeft: 16,
@@ -68,6 +76,9 @@ export const createMarkdownStyle = (
     table: {
       ...blockSpacing,
       color: text,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
       headerBackgroundColor: colors.surfaceContainerHigh,
       headerTextColor: text,
       rowEvenBackgroundColor: 'transparent',
