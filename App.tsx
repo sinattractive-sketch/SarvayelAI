@@ -94,11 +94,11 @@ const App = observer(() => {
   const theme = useTheme();
   useNavigationBarAppearance();
   const styles = createStyles(theme);
-  const currentL10n = l10n[uiStore.language];
+  const currentL10n = l10n.fa;
 
   // Initialize locale with the current language
   React.useEffect(() => {
-    initLocale(uiStore.language);
+    initLocale('fa');
   }, []);
 
   // Initialize TTS store (memory gate + AppState/session listeners).
