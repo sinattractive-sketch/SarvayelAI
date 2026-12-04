@@ -12,6 +12,13 @@ import {deriveListCapsMap} from '../api/servers';
 
 const KEYCHAIN_SERVICE_PREFIX = 'pocketpal-server-';
 
+/** Snapshot metadata for a server model-list read. */
+export interface ListRead {
+  seq: number;
+  stale: boolean;
+  hasModelsKey: boolean;
+}
+
 /**
  * Shared by every path that invalidates per-model state, so a new map cannot
  * be added to one and forgotten in the other.
@@ -29,6 +36,9 @@ function dropServerEntries<T>(
 
 class ServerStore {
   servers: ServerConfig[] = [];
+  /** Retained as an empty compatibility surface while remote servers are disabled. */
+  listReads: Record<string, ListRead> = {};
+  readSeq = 0;
   // Remote reasoning capability keyed by full model id (`${serverId}/${remoteModelId}`).
   // Remote Models are rebuilt each launch and not persisted, so their capability
   // lives here and persists with the store.
