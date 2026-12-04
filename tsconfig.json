@@ -15,6 +15,7 @@
     "**/*.test.tsx",
     "__mocks__",
     "jest",
-    "src/__automation__/adapters/__tests__"
+    "src/__automation__/adapters/__tests__",
+    "src/__automation__/adapters/IapAdapter.tsx"
   ]
 }
