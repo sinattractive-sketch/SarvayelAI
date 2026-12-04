@@ -1,7 +1,5 @@
 import {Platform} from 'react-native';
 
-import type {LedgerRecord} from '../store/PurchaseStore';
-
 interface UndeliverableCopy {
   noLongerAvailable: string;
   notCompleted: string;
@@ -9,7 +7,7 @@ interface UndeliverableCopy {
 }
 
 export const undeliverableText = (
-  record: LedgerRecord | undefined,
+  record: {withdrawnAfterDelivery?: boolean} | undefined,
   copy: UndeliverableCopy,
 ): string => {
   if (Platform.OS !== 'android') {
