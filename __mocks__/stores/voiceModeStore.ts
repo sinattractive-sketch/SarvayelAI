@@ -5,7 +5,6 @@ import {Platform} from 'react-native';
 import {voiceModeDeviceSupported} from '../../src/services/voice/deviceGate';
 
 import {mockModelStore} from './modelStore';
-import {mockPurchaseStore} from './purchaseStore';
 
 type VoicePhase =
   | 'closed'
@@ -119,7 +118,7 @@ export const mockVoiceModeStore = new MockVoiceModeStore();
 
 const defaultSource = {
   isUnlocked: () =>
-    mockVoiceModeStore.unlockOverride ?? mockPurchaseStore.plusUnlocked,
+    mockVoiceModeStore.unlockOverride ?? true,
   openPaywall: jest.fn(),
 };
 
