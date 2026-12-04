@@ -41,6 +41,11 @@ export const l10n = {
   get fa(): Translations {
     return getTranslations('fa');
   },
+  // Compatibility alias for legacy fixtures; this does not register English
+  // as a supported language or expose it in the app's language settings.
+  get en(): Translations {
+    return getTranslations('fa');
+  },
 };
 
 export function t(
