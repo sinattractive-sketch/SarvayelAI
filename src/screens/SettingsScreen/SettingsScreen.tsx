@@ -7,7 +7,6 @@ import {
   ScrollView,
   type TextInputInstance,
   Alert,
-  TouchableOpacity,
 } from 'react-native';
 
 import {debounce} from 'lodash';
