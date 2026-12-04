@@ -20,7 +20,6 @@ import {LocalCompletionEngine} from '../api/completionEngines';
 
 import {uiStore, hfStore} from '.';
 import {serverStore} from './ServerStore';
-import {routerStore} from './RouterStore';
 import {chatSessionStore} from './ChatSessionStore';
 import {GenerationSlot, type GenerationLease} from './generationLease';
 import {
@@ -102,7 +101,6 @@ import {
 } from '../utils/deviceCapabilities';
 import {detectThinkingCapability} from '../utils/thinkingCapabilityDetection';
 import {ReasoningCapability} from '../utils/reasoningCapability';
-import {toServerType} from '../utils/serverTypes';
 import {capsMatchBinding, samplerDefaultsFor} from '../utils/remoteCaps';
 import {resolveModelCaps} from '../utils/modelCaps';
 import type {CapabilityEnv, ModelCapabilityView} from '../utils/modelCaps';
@@ -120,50 +118,6 @@ import {
   stateCacheBudgetMb,
 } from '../utils/memoryEstimator';
 import {loadLlamaModelInfo} from 'llama.rn';
-
-/**
- * Factory function to create a Model object for a remote model from an OpenAI-compatible server.
- * Fills all required Model fields with sensible defaults.
- */
-function createRemoteModel(params: {
-  serverId: string;
-  serverName: string;
-  remoteModelId: string;
-  modelName: string;
-}): Model {
-  const emptyChatTemplate = {
-    name: '',
-    addBosToken: false,
-    addEosToken: false,
-    bosToken: '',
-    eosToken: '',
-    chatTemplate: '',
-    addGenerationPrompt: false,
-  };
-  return {
-    id: `${params.serverId}/${params.remoteModelId}`,
-    name: params.modelName,
-    author: params.serverName,
-    origin: ModelOrigin.REMOTE,
-    isDownloaded: true,
-    isLocal: false,
-    size: 0,
-    params: 0,
-    downloadUrl: '',
-    hfUrl: '',
-    progress: 0,
-    filename: '',
-    defaultChatTemplate: emptyChatTemplate,
-    chatTemplate: emptyChatTemplate,
-    defaultStopWords: [],
-    stopWords: [],
-    defaultCompletionSettings: {} as CompletionParams,
-    completionSettings: {} as CompletionParams,
-    serverId: params.serverId,
-    serverName: params.serverName,
-    remoteModelId: params.remoteModelId,
-  };
-}
 
 const answersSession = (
   caps: RemoteModelCaps | undefined,
