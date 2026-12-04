@@ -1,6 +1,5 @@
 import {LlamaContext} from 'llama.rn';
 
-import {pickSamplers} from '../utils/samplerParams';
 import {
   ApiCompletionParams,
   CompletionEngine,
