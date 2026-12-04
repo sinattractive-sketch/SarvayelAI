@@ -59,7 +59,7 @@ import {SystemVoiceGroup} from './SystemVoiceGroup';
 import {getEngineAccent} from './VoiceAvatar';
 import {l10n as locales, t} from '../../locales';
 
-type L10n = (typeof locales)['en'];
+type L10n = (typeof locales)['fa'];
 type DownloadState = 'not_installed' | 'downloading' | 'ready' | 'error';
 
 const ENGINE_ORDER: EngineId[] = [

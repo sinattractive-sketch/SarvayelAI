@@ -6,8 +6,10 @@ export const createStyles = (theme: Theme, align: 'left' | 'center') =>
   StyleSheet.create({
     bodyText: {
       ...theme.typography.bodyM,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
       color: theme.colors.onSurfaceVariant,
-      textAlign: align,
+      textAlign: align === 'left' ? 'right' : 'center',
     },
     pillRun: {
       // The Figma highlight is a peach rectangle laid under a darker

@@ -16,14 +16,10 @@ import {
 
 import {fetchModelFilesDetails} from '../api/hf';
 import {profileFor} from '../api/servers';
-import {
-  LocalCompletionEngine,
-  OpenAICompletionEngine,
-} from '../api/completionEngines';
+import {LocalCompletionEngine} from '../api/completionEngines';
 
 import {uiStore, hfStore} from '.';
 import {serverStore} from './ServerStore';
-import {routerStore} from './RouterStore';
 import {chatSessionStore} from './ChatSessionStore';
 import {GenerationSlot, type GenerationLease} from './generationLease';
 import {
@@ -56,7 +52,6 @@ import type {OnboardingPalModelEntry} from './onboarding/onboardingPals';
 import {downloadManager, DownloadCancelledError} from '../services/downloads';
 import {classify, ClassifyPlatform} from '../services/deviceRules/classify';
 import {deriveUrl, parseDeviceRules} from '../services/deviceRules/parse';
-import {fetchRules} from '../services/deviceRules/rules';
 import {readDeviceSignals} from '../services/deviceRules/signals';
 import {
   DeviceRules,
@@ -106,7 +101,6 @@ import {
 } from '../utils/deviceCapabilities';
 import {detectThinkingCapability} from '../utils/thinkingCapabilityDetection';
 import {ReasoningCapability} from '../utils/reasoningCapability';
-import {toServerType} from '../utils/serverTypes';
 import {capsMatchBinding, samplerDefaultsFor} from '../utils/remoteCaps';
 import {resolveModelCaps} from '../utils/modelCaps';
 import type {CapabilityEnv, ModelCapabilityView} from '../utils/modelCaps';
@@ -124,50 +118,6 @@ import {
   stateCacheBudgetMb,
 } from '../utils/memoryEstimator';
 import {loadLlamaModelInfo} from 'llama.rn';
-
-/**
- * Factory function to create a Model object for a remote model from an OpenAI-compatible server.
- * Fills all required Model fields with sensible defaults.
- */
-function createRemoteModel(params: {
-  serverId: string;
-  serverName: string;
-  remoteModelId: string;
-  modelName: string;
-}): Model {
-  const emptyChatTemplate = {
-    name: '',
-    addBosToken: false,
-    addEosToken: false,
-    bosToken: '',
-    eosToken: '',
-    chatTemplate: '',
-    addGenerationPrompt: false,
-  };
-  return {
-    id: `${params.serverId}/${params.remoteModelId}`,
-    name: params.modelName,
-    author: params.serverName,
-    origin: ModelOrigin.REMOTE,
-    isDownloaded: true,
-    isLocal: false,
-    size: 0,
-    params: 0,
-    downloadUrl: '',
-    hfUrl: '',
-    progress: 0,
-    filename: '',
-    defaultChatTemplate: emptyChatTemplate,
-    chatTemplate: emptyChatTemplate,
-    defaultStopWords: [],
-    stopWords: [],
-    defaultCompletionSettings: {} as CompletionParams,
-    completionSettings: {} as CompletionParams,
-    serverId: params.serverId,
-    serverName: params.serverName,
-    remoteModelId: params.remoteModelId,
-  };
-}
 
 const answersSession = (
   caps: RemoteModelCaps | undefined,
@@ -949,10 +899,6 @@ class ModelStore {
       this.removeInvalidLocalModels();
     }
 
-    // Upgrade past the bundled floor to the online rules override in the
-    // background; reconcile (id-keyed, dedup) folds in any newer set.
-    this.upgradeToFetchedRules();
-
     await this.initializeGpuSettings(); // Should be awaited to ensure GPU settings are applied before initializing context
 
     // Initialize available memory ceiling at app startup if not set
@@ -1093,10 +1039,7 @@ class ModelStore {
     return presets;
   };
 
-  // Resolve the preset list from the bundled offline floor only — no network. This
-  // populates the model list immediately on first launch so a slow or hanging
-  // rules fetch can never leave the list empty. The fetched online override is
-  // applied afterwards by upgradeToFetchedRules (fire-and-forget).
+  // Resolve model presets exclusively from bundled device rules. No remote rules update is performed.
   private resolvePresets = async (): Promise<Model[]> => {
     try {
       const signals = await readDeviceSignals();
@@ -1115,32 +1058,6 @@ class ModelStore {
     } catch (error) {
       console.warn('[ModelStore] preset resolution failed:', error);
       return [];
-    }
-  };
-
-  // Fetch the online rules override and, if it parses to a usable rule set,
-  // re-classify and reconcile so the list upgrades past the bundled floor. Runs
-  // off the first-population path (fire-and-forget); any failure leaves the
-  // already-applied bundled presets in place.
-  private upgradeToFetchedRules = async (): Promise<void> => {
-    try {
-      const fetched = await fetchRules(DeviceInfo.getVersion());
-      if (!fetched) {
-        return;
-      }
-      const signals = await readDeviceSignals();
-      const tier = classify(
-        signals,
-        fetched.classifier,
-        Platform.OS as ClassifyPlatform,
-      );
-      runInAction(() => {
-        this.deviceTier = tier;
-        this.rulesVersion = fetched.rulesVersion;
-      });
-      this.reconcilePresets(this.resolvePresetModels(fetched, signals));
-    } catch (error) {
-      console.warn('[ModelStore] fetched-rules upgrade failed:', error);
     }
   };
 
@@ -2873,93 +2790,18 @@ class ModelStore {
     return undefined;
   }
 
-  /**
-   * Derived from `serverStore.userSelectedModels` and `serverStore.servers` —
-   * not from `serverModels`, so the list a server currently advertises does not
-   * change which cards exist. Remote models are never stored in the persisted
-   * `models` array.
-   */
+  /** Remote model servers are intentionally unavailable in Sarvayel. */
   get remoteModels(): Model[] {
-    const models: Model[] = [];
-    for (const selected of serverStore.userSelectedModels) {
-      const server = serverStore.servers.find(s => s.id === selected.serverId);
-      if (!server) {
-        continue;
-      }
-      // Use the remote model ID as the display name
-      models.push(
-        createRemoteModel({
-          serverId: selected.serverId,
-          serverName: server.name,
-          remoteModelId: selected.remoteModelId,
-          modelName: selected.remoteModelId,
-        }),
-      );
-    }
-    return models;
+    return [];
   }
 
   setActiveModel(modelId: string) {
     this.activeModelId = modelId;
   }
 
-  /**
-   * Set a remote model as the active model and create an OpenAI completion engine.
-   * Releases any active local context first.
-   */
-  setRemoteModel = async (model: Model): Promise<void> => {
-    if (!model.serverId || !model.remoteModelId) {
-      throw new Error('Model is missing remote configuration');
-    }
-
-    this.pendingModelId = model.id;
-
-    // Release any existing context (local or remote)
-    await this.releaseContext();
-
-    const apiKey = await serverStore.getApiKey(model.serverId);
-    const server = serverStore.servers.find(s => s.id === model.serverId);
-    if (!server) {
-      throw new Error('Server not found');
-    }
-
-    const serverType = toServerType(server.serverType);
-    const hasRouter = profileFor(serverType).hasRouter;
-    const binding = {
-      modelId: model.id,
-      serverId: model.serverId,
-      remoteModelId: model.remoteModelId,
-      url: server.url,
-      serverType,
-    };
-    const endpoint = {
-      url: server.url,
-      remoteModelId: model.remoteModelId,
-      apiKey,
-      timeoutMs: server.requestTimeoutMs,
-      serverType,
-    };
-
-    runInAction(() => {
-      this.engine = hasRouter
-        ? new OpenAICompletionEngine(endpoint, {
-            ensureReady: (signal, options) =>
-              routerStore.ensureReady(binding, signal, options),
-          })
-        : new OpenAICompletionEngine(endpoint);
-      this.activeRemoteBinding = binding;
-      this.setActiveModel(model.id);
-      // Do NOT set lastUsedModelId for remote models -- server may be offline on next launch
-    });
-
-    serverStore
-      .fetchRemoteModelCaps(model.serverId, model.remoteModelId, apiKey)
-      .catch(() => {});
-    if (hasRouter) {
-      routerStore
-        .ensureLoaded(model.serverId, model.remoteModelId)
-        .catch(() => {});
-    }
+  /** Remote execution is disabled in the Persian-only Sarvayel build. */
+  setRemoteModel = async (_model: Model): Promise<void> => {
+    throw new Error('Remote models are disabled in Sarvayel. Use a downloaded local model.');
   };
 
   /**
@@ -2970,10 +2812,9 @@ class ModelStore {
    */
   selectModel = async (model: Model): Promise<void> => {
     if (model.origin === ModelOrigin.REMOTE) {
-      await this.setRemoteModel(model);
-    } else {
-      await this.initContext(model);
+      throw new Error('Remote models are disabled in Sarvayel.');
     }
+    await this.initContext(model);
   };
 
   downloadHFModel = async (

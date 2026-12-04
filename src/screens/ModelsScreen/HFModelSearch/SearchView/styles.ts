@@ -18,6 +18,9 @@ export const createStyles = (theme: Theme) =>
       fontSize: 14,
       color: theme.colors.onSurfaceVariant,
       marginBottom: 2,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     modelNameContainer: {
       flexDirection: 'row',
@@ -29,6 +32,9 @@ export const createStyles = (theme: Theme) =>
       fontSize: 16,
       fontWeight: '500',
       color: theme.colors.onSurface,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     statsContainer: {
       flexDirection: 'row',
@@ -43,21 +49,31 @@ export const createStyles = (theme: Theme) =>
     statText: {
       fontSize: 12,
       color: theme.colors.onSurfaceVariant,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     noResultsText: {
       textAlign: 'center',
       marginTop: 20,
       fontSize: 16,
       color: theme.colors.onSurfaceVariant,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
     },
     loadingMoreText: {
       textAlign: 'center',
       padding: 16,
       fontSize: 14,
       color: theme.colors.onSurfaceVariant,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
     },
     gatedChipText: {
       fontSize: 10,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     emptyStateContainer: {
       alignItems: 'center',
@@ -75,6 +91,9 @@ export const createStyles = (theme: Theme) =>
     errorText: {
       color: theme.colors.error,
       marginTop: 8,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     errorHintText: {
       color: theme.colors.onSurfaceVariant,
@@ -83,6 +102,8 @@ export const createStyles = (theme: Theme) =>
       fontSize: 14,
       fontStyle: 'italic',
       paddingHorizontal: 20,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
     },
     disableTokenButton: {
       marginTop: 10,

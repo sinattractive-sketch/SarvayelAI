@@ -17,7 +17,7 @@ export class SystemEngine implements Engine {
   }
 
   getVoices(): Promise<Voice[]> {
-    return getSystemVoices(l10n.en.voiceAndSpeech);
+    return getSystemVoices(l10n.fa.voiceAndSpeech);
   }
 
   /**

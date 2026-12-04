@@ -3,11 +3,6 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "org.jetbrains.kotlin.kapt"
 apply plugin: "com.facebook.react"
 
-// Add the Google Services plugin dependency
-// This is used exclusively for sending benchmarks (with user consent) to Hugging Face Spaces via Firebase.
-// Firebase is used for App Check functionality, allowing unauthenticated users to submit their benchmark data securely.
-apply plugin: "com.google.gms.google-services"
-
 apply from: "../../node_modules/react-native-config/android/dotenv.gradle"
 
 /**
@@ -87,11 +82,11 @@ android {
 
     namespace "com.pocketpal"
     defaultConfig {
-        applicationId "com.pocketpalai"
+        applicationId "ir.sarvayelai.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 163
-        versionName "1.25.1"
+        versionCode 1
+        versionName "0.1.0"
         ndk {
             abiFilters "arm64-v8a", "x86_64"
         }
@@ -151,7 +146,7 @@ android {
         releaseE2e {
             // E2E buildType: inherits 95% of release (Hermes, minify toggle,
             // proguard rules), then overrides:
-            //   1. debuggable=true so `adb shell run-as com.pocketpalai.e2e`
+            //   1. debuggable=true so `adb shell run-as ir.sarvayel.app.e2e`
             //      works for the benchmark-matrix preseed workflow.
             //   2. Debug signing — E2E builds are never shipped to stores.
             //   3. matchingFallbacks so dependencies resolve to their release
@@ -174,12 +169,12 @@ android {
     productFlavors {
         prod {
             dimension "distribution"
-            // applicationId stays as defaultConfig: com.pocketpalai
+            // applicationId stays as defaultConfig: ir.sarvayel.app
         }
         e2e {
             dimension "distribution"
             applicationIdSuffix ".e2e"
-            // Effective applicationId: com.pocketpalai.e2e
+            // Effective applicationId: ir.sarvayel.app.e2e
             // Separate sandbox; installs side-by-side with prod.
         }
     }
@@ -204,7 +199,6 @@ android {
 }
 
 tasks.withType(com.facebook.react.tasks.BundleHermesCTask).configureEach {
-    inputs.property('plusStoreGate', providers.environmentVariable('PLUS_STORE_GATE').orElse(''))
     inputs.property('e2eBuild', providers.environmentVariable('E2E_BUILD').orElse(''))
     inputs.property('e2eSkipOnboarding', providers.environmentVariable('E2E_SKIP_ONBOARDING').orElse(''))
 }
@@ -218,12 +212,6 @@ dependencies {
     } else {
         implementation jscFlavor
     }
-
-    // The Firebase Android BoM (Bill of Materials) lets you manage all your Firebase library versions 
-    // by specifying only one version — the BoM's version.
-    implementation platform('com.google.firebase:firebase-bom:34.4.0')
-    implementation 'com.google.firebase:firebase-appcheck-playintegrity'
-    implementation 'com.google.firebase:firebase-appcheck-debug'
 
     // Room dependencies for DownloadModule
     def room_version = "2.8.2"
@@ -252,19 +240,6 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("androidx.work:work-testing:2.10.5")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
-}
-
-// openiap-google's Compose helper (IapContext) is unreferenced; Gson is used by OpenIapModule.
-configurations.matching {
-    it.name.endsWith('CompileClasspath') || it.name.endsWith('RuntimeClasspath')
-}.configureEach {
-    exclude group: 'androidx.compose.ui'
-    exclude group: 'androidx.compose.runtime'
-}
-
-// react-native-tcp-socket needs BouncyCastle only for TLS servers; the local API server is plain TCP.
-configurations.matching { it.name.endsWith('RuntimeClasspath') }.configureEach {
-    exclude group: 'org.bouncycastle'
 }
 
 project.ext.vectoricons = [

@@ -11,6 +11,8 @@ export const createStyles = (theme: Theme) =>
     },
     eyebrow: {
       ...theme.typography.bodyM,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
       color: theme.colors.onSurfaceVariant,
       textAlign: 'center',
     },

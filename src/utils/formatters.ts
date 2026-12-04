@@ -103,7 +103,7 @@ export const getVerboseDateTimeRepresentation = (
 
 export function timeAgo(
   dateValue: string | number | Date,
-  l10nData = l10n.en,
+  l10nData = l10n.fa,
   format: 'short' | 'long' = 'long',
 ): string {
   const inputDate =

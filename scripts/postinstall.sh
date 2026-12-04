@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -euo pipefail
+
 # Run patch-package first
 npx patch-package --error-on-fail || exit 1
 

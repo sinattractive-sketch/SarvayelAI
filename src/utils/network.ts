@@ -1,20 +1,12 @@
-import axios from 'axios';
-
 /**
- * Checks if the device has internet connectivity
- * @param timeoutMs Timeout in milliseconds (default: 5000)
- * @returns Promise resolving to boolean indicating connectivity status
+ * Generic connectivity probes are disabled in Sarvayel.
+ *
+ * Network access is reserved for the Hugging Face model search/download flow.
+ * Callers must handle the result of the actual Hugging Face request instead
+ * of probing an unrelated third-party host.
  */
-export const checkConnectivity = async (timeoutMs = 5000): Promise<boolean> => {
-  try {
-    // Try to fetch a small amount of data from a reliable endpoint
-    await axios.head('https://www.google.com', {timeout: timeoutMs});
-    return true;
-  } catch (error) {
-    console.error('Connectibity Error: ', error);
-    return false;
-  }
-};
+export const checkConnectivity = async (_timeoutMs = 5000): Promise<boolean> =>
+  false;
 
 /**
  * Returns true if the host is a local/LAN address.

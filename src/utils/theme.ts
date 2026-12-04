@@ -22,13 +22,13 @@ import {type AvailableLanguage} from '../locales';
  * later cleanup phase once consumers migrate to `theme.typography.*`.
  */
 export const fontStyles = {
-  regular: {fontFamily: 'Inter-Regular'},
-  medium: {fontFamily: 'Inter-Medium'},
-  bold: {fontFamily: 'Inter-Bold'},
-  thin: {fontFamily: 'Inter-Thin'},
-  light: {fontFamily: 'Inter-Light'},
-  semibold: {fontFamily: 'Inter-SemiBold'},
-  extraBold: {fontFamily: 'Inter-ExtraBold'},
+  regular: {fontFamily: 'Parastoo_2'},
+  medium: {fontFamily: 'Parastoo_2'},
+  bold: {fontFamily: 'Parastoo_2'},
+  thin: {fontFamily: 'Parastoo_2'},
+  light: {fontFamily: 'Parastoo_2'},
+  semibold: {fontFamily: 'Parastoo_2'},
+  extraBold: {fontFamily: 'Parastoo_2'},
 };
 
 const baseFontVariants = configureFonts({
@@ -233,5 +233,5 @@ export const buildTheme = ({
 // En-locale snapshot exports — used by jest fixtures and any non-React
 // caller that doesn't have access to `useTheme()`. Locale-swapped values
 // are only observable via the hook.
-export const lightTheme = buildTheme({mode: 'light', language: 'en'});
-export const darkTheme = buildTheme({mode: 'dark', language: 'en'});
+export const lightTheme = buildTheme({mode: 'light', language: 'fa'});
+export const darkTheme = buildTheme({mode: 'dark', language: 'fa'});

@@ -79,6 +79,9 @@ export const createStyles = ({
     input: {
       ...theme.fonts.inputTextStyle,
       color: theme.colors.inverseOnSurface,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
       flex: 1,
       maxHeight: 150,
       paddingVertical: 0,

@@ -4,7 +4,7 @@ import {palStore} from '../PalStore';
 import {resolveHFModelForDownload} from '../../utils/hfResolve';
 import {downloadPalThumbnail} from '../../utils/imageUtils';
 import type {CreatorField} from '../../services/iap/creatorContent';
-import {palsHubService} from '../../services';
+import {palsHubService} from '../../services/palshubDisabled';
 import {palRepository} from '../../repositories/PalRepository';
 import * as templateParser from '../../utils/palshub-template-parser';
 import type {Pal} from '../../types/pal';
@@ -55,7 +55,7 @@ jest.mock('../../utils/imageUtils', () => ({
   deletePalThumbnail: jest.fn(),
 }));
 
-jest.mock('../../services', () => ({
+jest.mock('../../services/palshubDisabled', () => ({
   palsHubService: {checkPalOwnership: jest.fn()},
 }));
 

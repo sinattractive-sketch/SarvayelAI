@@ -38,8 +38,8 @@ export class UIStore {
   colorScheme: 'light' | 'dark' =
     Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
 
-  // Current selected language (default to English)
-  _language: AvailableLanguage = 'en';
+  // Sarvayel ships Persian only.
+  _language: AvailableLanguage = 'fa';
 
   // List of supported languages (derived from locales registry)
   get supportedLanguages(): readonly AvailableLanguage[] {
@@ -155,10 +155,10 @@ export class UIStore {
       this._language = language;
     });
   }
-  get language() {
-    // If the language is not in l10n, return 'en'
+  get language(): AvailableLanguage {
+    // Force the only supported language: Persian.
     // This can happen when the app removes a language from l10n
-    return this._language in l10n ? this._language : 'en';
+    return 'fa';
   }
 
   get l10n() {

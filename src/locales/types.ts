@@ -1,3 +1,3 @@
-import en from './en.json';
+import fa from './fa.json';
 
-export type Translations = typeof en;
+export type Translations = typeof fa;

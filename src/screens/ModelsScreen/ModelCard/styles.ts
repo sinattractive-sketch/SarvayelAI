@@ -50,6 +50,9 @@ export const createStyles = (theme: Theme) =>
       fontSize: 12,
       flex: 1,
       flexWrap: 'wrap',
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     visionToggleContainer: {
       backgroundColor: theme.colors.surface,
@@ -86,6 +89,9 @@ export const createStyles = (theme: Theme) =>
       //fontWeight: '600',
       color: theme.colors.onSurface,
       flex: 1,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     sizeInfo: {
       flexDirection: 'row',
@@ -96,6 +102,9 @@ export const createStyles = (theme: Theme) =>
       fontSize: 12,
       color: theme.colors.onSurfaceVariant,
       marginLeft: 4,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     serverLink: {
       flexDirection: 'row',
@@ -107,6 +116,9 @@ export const createStyles = (theme: Theme) =>
       color: theme.colors.primary,
       marginLeft: 4,
       textDecorationLine: 'underline',
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     statusDot: {
       width: 8,
@@ -127,6 +139,9 @@ export const createStyles = (theme: Theme) =>
       fontSize: 14,
       color: theme.colors.onSurface,
       lineHeight: 20, // leading-relaxed
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     technicalDetailsGrid: {
       flexDirection: 'row',
@@ -144,11 +159,17 @@ export const createStyles = (theme: Theme) =>
       fontSize: 12,
       color: theme.colors.onSurfaceVariant,
       marginBottom: 3,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     technicalDetailValue: {
       fontSize: 14,
       fontWeight: '500',
       color: theme.colors.onSurface,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     hfLinkButton: {
       flexDirection: 'row',
@@ -169,6 +190,9 @@ export const createStyles = (theme: Theme) =>
       fontSize: 12,
       color: theme.colors.primary,
       marginLeft: 8,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     // Action buttons section
     actionButtonsContainer: {
@@ -190,6 +214,9 @@ export const createStyles = (theme: Theme) =>
       fontSize: 12,
       color: theme.colors.onSurfaceVariant,
       marginTop: 8,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     iconButton: {
       padding: 10, // p-2.5 equivalent
@@ -215,11 +242,17 @@ export const createStyles = (theme: Theme) =>
       fontSize: 14,
       fontWeight: '500',
       color: theme.colors.onSurface,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     visionHelpText: {
       fontSize: 11,
       color: theme.colors.onSurfaceVariant,
       fontStyle: 'italic',
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     projectionModelsContainer: {
       backgroundColor: theme.colors.surface,
@@ -241,6 +274,9 @@ export const createStyles = (theme: Theme) =>
       flex: 1,
       fontSize: 13,
       color: theme.colors.onSurface,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     projectorOfferAction: {
       flexDirection: 'row',
@@ -259,6 +295,9 @@ export const createStyles = (theme: Theme) =>
     projectorProgressText: {
       fontSize: 12,
       color: theme.colors.onSurfaceVariant,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     projectorProgressBar: {
       height: 6,
@@ -277,10 +316,16 @@ export const createStyles = (theme: Theme) =>
       color: theme.colors.onSurfaceVariant,
       marginBottom: 4,
       fontWeight: '500',
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     fullModelNameText: {
       fontSize: 14,
       color: theme.colors.onSurface,
       lineHeight: 20,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
   });

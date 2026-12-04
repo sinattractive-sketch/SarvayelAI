@@ -2,6 +2,7 @@ import * as React from 'react';
 import {
   Appearance,
   Dimensions,
+  I18nManager,
   StatusBar,
   StyleSheet,
   View,
@@ -20,7 +21,7 @@ import {
   GestureHandlerRootView,
 } from 'react-native-gesture-handler';
 
-import {asrStore, purchaseStore, ttsStore, uiStore} from './src/store';
+import {asrStore, ttsStore, uiStore} from './src/store';
 import {useTheme} from './src/hooks';
 import {useDeepLinking} from './src/hooks/useDeepLinking';
 import {useNavigationBarAppearance} from './src/hooks/useNavigationBarAppearance';
@@ -33,42 +34,32 @@ import {ROUTES} from './src/utils/navigationConstants';
 import {
   SidebarContent,
   ModelsHeaderRight,
-  PalHeaderRight,
   HeaderLeft,
   AppWithMigration,
   TTSSetupSheet,
   DownloadOverlay,
-  HubRunSheetHost,
-  PlusA11yScope,
-  PlusHost,
 } from './src/components';
 import {
   AutomationBridge,
   BenchmarkRunnerScreen,
-  PlusTestFeatureScreen,
-  fakeStore,
-  plusShipOverride,
 } from './src/__automation__';
 import {
   ChatScreen,
   ModelsScreen,
   SettingsScreen,
-  BenchmarkScreen,
   AboutScreen,
 
   // Dev tools screen. Only available in debug mode.
   DevToolsScreen,
 } from './src/screens';
-import PalsScreen from './src/screens/PalsScreen';
 import {OnboardingStack} from './src/screens/OnboardingScreens';
+
+// Sarvayel AI is Persian-only; enforce native RTL layout before mounting UI.
+I18nManager.allowRTL(true);
+I18nManager.forceRTL(true);
 
 // Check if app is in debug mode
 const isDebugMode = __DEV__;
-
-if (__E2E__) {
-  fakeStore.restore();
-  plusShipOverride.restore();
-}
 
 const Drawer = createDrawerNavigator();
 
@@ -103,11 +94,11 @@ const App = observer(() => {
   const theme = useTheme();
   useNavigationBarAppearance();
   const styles = createStyles(theme);
-  const currentL10n = l10n[uiStore.language];
+  const currentL10n = l10n.fa;
 
   // Initialize locale with the current language
   React.useEffect(() => {
-    initLocale(uiStore.language);
+    initLocale('fa');
   }, []);
 
   // Initialize TTS store (memory gate + AppState/session listeners).
@@ -121,12 +112,6 @@ const App = observer(() => {
     });
   }, []);
 
-  React.useEffect(() => {
-    purchaseStore
-      .start(__E2E__ ? {store: fakeStore, beforeInit: fakeStore.restore} : {})
-      .catch(error => console.warn('Purchase recovery failed:', error));
-  }, []);
-
   return (
     <GestureHandlerRootView style={styles.root}>
       <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
@@ -137,7 +122,6 @@ const App = observer(() => {
             <L10nContext.Provider value={currentL10n}>
               <NavigationContainer>
                 <DeepLinkHandler />
-                <PlusA11yScope>
                   <BottomSheetModalProvider>
                     <SwitchPoint
                       drawer={
@@ -165,29 +149,12 @@ const App = observer(() => {
                             }}
                           />
                           <Drawer.Screen
-                            name={ROUTES.PALS}
-                            component={gestureHandlerRootHOC(PalsScreen)}
-                            options={{
-                              headerRight: () => <PalHeaderRight />,
-                              headerStyle: styles.headerWithoutDivider,
-                              title: currentL10n.screenTitles.pals,
-                            }}
-                          />
-                          <Drawer.Screen
                             name={ROUTES.MODELS}
                             component={gestureHandlerRootHOC(ModelsScreen)}
                             options={{
                               headerRight: () => <ModelsHeaderRight />,
                               headerStyle: styles.headerWithoutDivider,
                               title: currentL10n.screenTitles.models,
-                            }}
-                          />
-                          <Drawer.Screen
-                            name={ROUTES.BENCHMARK}
-                            component={gestureHandlerRootHOC(BenchmarkScreen)}
-                            options={{
-                              headerStyle: styles.headerWithoutDivider,
-                              title: currentL10n.screenTitles.benchmark,
                             }}
                           />
                           <Drawer.Screen
@@ -240,28 +207,12 @@ const App = observer(() => {
                               }}
                             />
                           )}
-                          {__E2E__ && (
-                            <Drawer.Screen
-                              name={ROUTES.PLUS_TEST_FEATURE}
-                              component={gestureHandlerRootHOC(
-                                PlusTestFeatureScreen,
-                              )}
-                              options={{
-                                headerStyle: styles.headerWithoutDivider,
-                                title: 'Plus Test Feature',
-                                drawerItemStyle: {display: 'none'},
-                              }}
-                            />
-                          )}
                         </Drawer.Navigator>
                       }
                     />
                     <TTSSetupSheet />
                     <DownloadOverlay />
-                    <HubRunSheetHost />
                   </BottomSheetModalProvider>
-                </PlusA11yScope>
-                <PlusHost />
               </NavigationContainer>
             </L10nContext.Provider>
           </PaperProvider>

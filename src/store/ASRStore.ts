@@ -59,7 +59,7 @@ export class ASRStore {
   // Persisted: the language whisper detected in the first dictation segment
   // that passes energyVad, passed on every later decode, dictation and voice
   // mode. null = auto-detect.
-  spokenLanguage: string | null = null;
+  spokenLanguage: string | null = 'fa';
 
   // Per-tier model lifecycle — derived from disk on init(), NOT persisted.
   downloadStates: Record<AsrTier, AsrDownloadState> = {
@@ -101,7 +101,7 @@ export class ASRStore {
     );
     this.hydrated = makePersistable(this, {
       name: 'ASRStore',
-      properties: ['userASROverride', 'selectedTier', 'spokenLanguage'],
+      properties: ['userASROverride', 'selectedTier'],
       storage: AsyncStorage,
     }).then(
       () => undefined,
@@ -271,8 +271,8 @@ export class ASRStore {
     this.selectedTier = tier;
   }
 
-  setSpokenLanguage(language: string | null): void {
-    this.spokenLanguage = language;
+  setSpokenLanguage(_language: string | null): void {
+    this.spokenLanguage = 'fa';
   }
 
   setWaitingForChat(value: boolean): void {

@@ -8,7 +8,6 @@ import {
   Bubble,
   ChatView,
   ErrorSnackbar,
-  ModelErrorReportSheet,
   VoiceMemorySheet,
   VoiceModeControlsContext,
   VoiceModeView,
@@ -25,7 +24,6 @@ import {
   modelStore,
   chatSessionStore,
   palStore,
-  serverStore,
   ttsStore,
   uiStore,
   voiceModeStore,
@@ -38,7 +36,6 @@ import {
   resolveReasoningCapability,
 } from '../../utils/reasoningCapability';
 import {MessageType} from '../../utils/types';
-import {ErrorState} from '../../utils/errors';
 import {user, assistant} from '../../utils/chat';
 
 import {VideoPalScreen} from './VideoPalScreen';
@@ -75,10 +72,6 @@ export const ChatScreen: React.FC = observer(() => {
 
   // State for pal sheet
   const [isPalSheetVisible, setIsPalSheetVisible] = useState(false);
-
-  // State for model error report sheet
-  const [isErrorReportVisible, setIsErrorReportVisible] = useState(false);
-  const [errorToReport, setErrorToReport] = useState<ErrorState | null>(null);
 
   const {handleSendPress, handleStopPress} = useChatSession(
     currentMessageInfo,
@@ -132,20 +125,6 @@ export const ChatScreen: React.FC = observer(() => {
     setIsPalSheetVisible(false);
   }, []);
 
-  // Handlers for model error report
-  const handleReportModelError = React.useCallback(() => {
-    if (modelStore.modelLoadError) {
-      setErrorToReport(modelStore.modelLoadError);
-      setIsErrorReportVisible(true);
-      modelStore.clearModelLoadError();
-    }
-  }, []);
-
-  const handleCloseErrorReport = React.useCallback(() => {
-    setIsErrorReportVisible(false);
-    setErrorToReport(null);
-  }, []);
-
   const visionEnabled = modelStore.activeModelCaps.visionActive;
 
   // Resolver is the single source of truth for reasoning capability.
@@ -153,7 +132,7 @@ export const ChatScreen: React.FC = observer(() => {
   // (fail-open on 'unknown' so remote + missed-local models are reachable).
   const reasoningCapability = resolveReasoningCapability(
     modelStore.activeModel,
-    serverStore.remoteReasoning,
+    {},
   );
   const thinkingSupported =
     !!modelStore.activeModel && reasoningCapability.isReasoning !== 'no';
@@ -238,7 +217,7 @@ export const ChatScreen: React.FC = observer(() => {
 
   // Persist the on/off intent (and optional effort) onto both the local
   // enable_thinking flag and the reasoning carrier so the remote wire path
-  // (the profile in src/api/servers/) and the local hook both see it.
+  // the local inference hook sees it.
   // Preserves pal overrides. No active session: stage on the new-chat
   // override field — the resolver applies it as the last layer and session
   // creation bakes it in, without touching newChatCompletionSettings.
@@ -263,7 +242,7 @@ export const ChatScreen: React.FC = observer(() => {
   };
 
   // Simple on/off pill (effortless models): carries the on/off intent on the
-  // reasoning carrier (effort undefined) so remote OFF is not a no-op.
+  // reasoning carrier (effort undefined) for local inference.
   const handleThinkingToggle = async (enabled: boolean) => {
     await persistReasoning(enabled);
   };
@@ -374,14 +353,8 @@ export const ChatScreen: React.FC = observer(() => {
         <ErrorSnackbar
           error={modelStore.modelLoadError}
           onDismiss={() => modelStore.clearModelLoadError()}
-          onReport={handleReportModelError}
         />
       )}
-      <ModelErrorReportSheet
-        isVisible={isErrorReportVisible}
-        onClose={handleCloseErrorReport}
-        error={errorToReport}
-      />
       {activePal && (
         <PalSheet
           isVisible={isPalSheetVisible}

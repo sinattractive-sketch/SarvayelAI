@@ -43,10 +43,16 @@ export const createStyles = (theme: Theme) =>
     },
     textLabel: {
       color: theme.colors.onSurface,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     textDescription: {
       color: theme.colors.onSurfaceVariant,
       //marginTop: 4,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     divider: {
       marginVertical: 12,
@@ -65,6 +71,9 @@ export const createStyles = (theme: Theme) =>
     errorText: {
       color: theme.colors.error,
       marginTop: 4,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     // Cap the value side of a settings row so a long value label ellipsizes
     // inside the button instead of squeezing the flex title/description
@@ -118,6 +127,9 @@ export const createStyles = (theme: Theme) =>
     accordionTitle: {
       fontSize: 14,
       color: theme.colors.secondary,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     // Floor, not a fixed width: dropdown items size to their longest label
     // (the outer menu clamps at 90% screen and item titles ellipsize past it).
@@ -159,6 +171,9 @@ export const createStyles = (theme: Theme) =>
       color: theme.colors.onSurfaceVariant,
       paddingHorizontal: 16,
       paddingBottom: 8,
+      fontFamily: 'Parastoo_2',
+      writingDirection: 'rtl',
+      textAlign: 'right',
     },
     keySheetActions: {
       width: '100%',
