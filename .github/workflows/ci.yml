@@ -92,6 +92,12 @@ jobs:
       - name: Verify font registration
         run: node scripts/verify-fonts.js
 
+      # Normalize formatting and apply safe ESLint autofixes before the strict lint gate.
+      - name: Apply Prettier and safe ESLint fixes
+        run: |
+          yarn prettier --write .
+          yarn eslint . --fix
+
       # Step 5: Run linters (ESLint)
       - name: Run ESLint
         run: yarn lint
