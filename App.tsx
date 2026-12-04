@@ -2,6 +2,7 @@ import * as React from 'react';
 import {
   Appearance,
   Dimensions,
+  I18nManager,
   StatusBar,
   StyleSheet,
   View,
@@ -52,6 +53,10 @@ import {
   DevToolsScreen,
 } from './src/screens';
 import {OnboardingStack} from './src/screens/OnboardingScreens';
+
+// Sarvayel AI is Persian-only; enforce native RTL layout before mounting UI.
+I18nManager.allowRTL(true);
+I18nManager.forceRTL(true);
 
 // Check if app is in debug mode
 const isDebugMode = __DEV__;
