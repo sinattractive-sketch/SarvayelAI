@@ -16,10 +16,7 @@ import {
 
 import {fetchModelFilesDetails} from '../api/hf';
 import {profileFor} from '../api/servers';
-import {
-  LocalCompletionEngine,
-  OpenAICompletionEngine,
-} from '../api/completionEngines';
+import {LocalCompletionEngine} from '../api/completionEngines';
 
 import {uiStore, hfStore} from '.';
 import {serverStore} from './ServerStore';
