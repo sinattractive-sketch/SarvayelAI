@@ -12,7 +12,6 @@ import 'react-native-gesture-handler/jestSetup';
 // adapter renders but no-ops; tests that need the bypass-on path override
 // with `(global as any).__E2E_SKIP_ONBOARDING__ = true`.
 (global as any).__E2E_SKIP_ONBOARDING__ = false;
-(global as any).__PLUS_STORE_GATE__ = true;
 
 jest.mock('react-native-haptic-feedback');
 
@@ -67,9 +66,6 @@ import {
   mockVoiceEntitlement,
   mockVoiceModeStore,
 } from '../__mocks__/stores/voiceModeStore';
-import {mockSearchProviderStore} from '../__mocks__/stores/searchProviderStore';
-import {mockPurchaseStore} from '../__mocks__/stores/purchaseStore';
-import {mockLocalApiServerStore} from '../__mocks__/stores/localApiServerStore';
 
 jest.mock('@react-native-clipboard/clipboard', () => mockClipboard);
 
@@ -126,9 +122,6 @@ jest.mock('react-native-safe-area-context', () => {
 
 jest.mock('../src/store', () => {
   const {UIStore} = require('../__mocks__/stores/uiStore');
-  const {
-    isValidLocalApiPort,
-  } = require('../__mocks__/stores/localApiServerStore');
   return {
     modelStore: mockModelStore,
     UIStore,
@@ -145,10 +138,6 @@ jest.mock('../src/store', () => {
     asrStore: mockASRStore,
     voiceModeStore: mockVoiceModeStore,
     voiceEntitlement: mockVoiceEntitlement,
-    searchProviderStore: mockSearchProviderStore,
-    purchaseStore: mockPurchaseStore,
-    localApiServerStore: mockLocalApiServerStore,
-    isValidLocalApiPort,
     defaultCompletionSettings: mockDefaultCompletionSettings,
     NEW_SESSION_TITLE: 'New Session',
   };
