@@ -155,7 +155,7 @@ export class UIStore {
       this._language = language;
     });
   }
-  get language() {
+  get language(): AvailableLanguage {
     // Force the only supported language: Persian.
     // This can happen when the app removes a language from l10n
     return 'fa';
