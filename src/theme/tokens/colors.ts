@@ -25,9 +25,9 @@ import {withOpacity, stateLayerOpacity} from '../../utils/colorUtils';
 import {TokenColors} from './types';
 
 // Light base colors (verbatim from src/utils/theme.ts:111-147).
-const LIGHT_PRIMARY = '#333333';
-const LIGHT_SECONDARY = '#1E4DF6';
-const LIGHT_TERTIARY = '#7880FF';
+const LIGHT_PRIMARY = '#6D28D9';
+const LIGHT_SECONDARY = '#7C3AED';
+const LIGHT_TERTIARY = '#A78BFA';
 const LIGHT_ERROR = '#FF653F';
 const LIGHT_BACKGROUND = '#ffffff';
 const LIGHT_ON_BACKGROUND = '#111111';
@@ -164,9 +164,9 @@ export const lightColors: TokenColors = {
 // Dark base values from canonical Figma. Where the canonical dark binding
 // differs visibly from the current dark Theme value, the current value
 // wins to avoid visual regression (tracked as a designer follow-up).
-const DARK_PRIMARY = '#DADDE6';
-const DARK_SECONDARY = '#95ABE6';
-const DARK_TERTIARY = '#80E6E4';
+const DARK_PRIMARY = '#A78BFA';
+const DARK_SECONDARY = '#C4B5FD';
+const DARK_TERTIARY = '#DDD6FE';
 const DARK_ERROR = '#FF653F';
 const DARK_BACKGROUND = '#000000';
 const DARK_ON_BACKGROUND = '#ffffff';
